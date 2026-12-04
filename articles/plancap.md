@@ -111,23 +111,23 @@ sc
 cap <- estimate_capacity(sc)
 cap
 #> <plancap capacity> Operative: 1379 sites, 2,040,100 m2 floor area (1,635,826 m2
-#> residential), 16,345 dwellings (+102 minor).
+#> residential), 16,357 dwellings (+102 minor).
 #> Plan-enabled, gross, blank-slate capacity; dwellings at 78 m2 and 85%
 #> efficiency.
 #> Paths: hybrid_density 108, volumetric 1271.
-#> With bonuses: +394 dwellings.
+#> With bonuses: +391 dwellings.
 summary(cap)
 #> 
 #> ── Capacity: Operative ──
 #> 
 #> 1,379 sites on 106.4 ha: 2,040,100 m2 of floor area (1,635,826 m2 residential,
-#> 404,275 m2 business), 16,345 dwellings and 102 minor dwellings.
+#> 404,275 m2 business), 16,357 dwellings and 102 minor dwellings.
 #> Plan-enabled, gross, blank-slate capacity; dwellings at 78 m2 and 85%
 #> efficiency.
 #> 
 #> ── By zone
 #>  zone_key sites land_area floor_area dwellings  far floor_area_share
-#>       HDR   272   215,500    510,439     5,225 2.37            25.0%
+#>       HDR   272   215,500    510,439     5,237 2.37            25.0%
 #>       IND    24    48,000     97,673         0 2.03             4.8%
 #>       LDR   108    96,000     64,707       102 0.67             3.2%
 #>       MDR   714   512,500    727,969     7,545 1.42            35.7%

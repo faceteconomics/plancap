@@ -183,6 +183,9 @@ round-trip YAML, JSON and Excel without loss:</p>
 <span><span class="co">#&gt;   terrain: stepped</span></span>
 <span><span class="co">#&gt;   max_ground_slope: 0.5</span></span>
 <span><span class="co">#&gt;   site_shape_factor: yes</span></span>
+<span><span class="co">#&gt;   overlay_coverage: majority</span></span>
+<span><span class="co">#&gt;   overlay_min_area: 1.0</span></span>
+<span><span class="co">#&gt;   surface_sample: centres</span></span>
 <span><span class="co">#&gt;   large_site:</span></span>
 <span><span class="co">#&gt;     method: divisor</span></span>
 <span><span class="co">#&gt;     threshold: 10000.0</span></span>
@@ -192,9 +195,6 @@ round-trip YAML, JSON and Excel without loss:</p>
 <span><span class="co">#&gt;   efficiency: 0.85</span></span>
 <span><span class="co">#&gt;   min_one_dwelling: yes</span></span>
 <span><span class="co">#&gt;   source: Assumed average dwelling, 85% of floor area in dwellings</span></span>
-<span><span class="co">#&gt; variant_choice: max</span></span>
-<span><span class="co">#&gt; zone_map:</span></span>
-<span><span class="co">#&gt;   RES: RES</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/identical.html" class="external-link">identical</a></span><span class="op">(</span><span class="fu"><a href="../reference/read_rulebook.html">read_rulebook</a></span><span class="op">(</span><span class="va">f</span><span class="op">)</span><span class="op">$</span><span class="va">zones</span>, <span class="va">rb</span><span class="op">$</span><span class="va">zones</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] FALSE</span></span></code></pre></div>
 <p>A file may start with <code>extends: other.yaml</code> and state only

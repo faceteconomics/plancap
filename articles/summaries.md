@@ -35,7 +35,7 @@ cap <- estimate_capacity(sc)
 summarise_capacity(cap, by = "zone")
 #> <plancap summary> Operative, by zone_key: 6 rows
 #>  zone_key sites land_area floor_area dwellings  far floor_area_share
-#>       HDR   272   215,500    510,439     5,225 2.37            25.0%
+#>       HDR   272   215,500    510,439     5,237 2.37            25.0%
 #>       IND    24    48,000     97,673         0 2.03             4.8%
 #>       LDR   108    96,000     64,707       102 0.67             3.2%
 #>       MDR   714   512,500    727,969     7,545 1.42            35.7%
@@ -65,7 +65,7 @@ summarise_capacity(cap, by = "zone",
                    measures = c("sites", "dwellings", "dwellings_per_ha", "floor_area_mean"))
 #> <plancap summary> Operative, by zone_key: 6 rows
 #>  zone_key sites dwellings dwellings_per_ha floor_area_mean
-#>       HDR   272     5,225            242.5         1,876.6
+#>       HDR   272     5,237            243.0         1,876.6
 #>       IND    24         0              0.0         4,069.7
 #>       LDR   108       102             10.6           599.1
 #>       MDR   714     7,545            147.2         1,019.6
@@ -159,7 +159,7 @@ enabled, rule by rule. The steps add up exactly.
 summarise_capacity(cap, by = "binding", measures = c("sites", "dwellings"))
 #> <plancap summary> Operative, by dwelling_binding: 4 rows
 #>  dwelling_binding sites dwellings
-#>        area_total    19       288
+#>        area_total    19       300
 #>           density   108       102
 #>       entitlement     6        18
 #>        floor_area 1,246    15,937
@@ -189,9 +189,9 @@ s <- sensitivity(sc, "zones.MDR.ratios.coverage_max.value", c(0.4, 0.5, 0.6))
 s
 #> <plancap sensitivity> Operative: zones.MDR.ratios.coverage_max.value
 #>  value floor_area dwellings floor_area_change dwellings_change
-#>    0.4  1,903,286    14,867                 0                0
-#>    0.5  2,040,100    16,345           136,814            1,478
-#>    0.6  2,168,004    17,717           264,718            2,850
+#>    0.4  1,903,286    14,879                 0                0
+#>    0.5  2,040,100    16,357           136,814            1,478
+#>    0.6  2,168,004    17,729           264,718            2,850
 plot_sensitivity(s)
 ```
 
@@ -222,13 +222,13 @@ capacity_table(summarise_capacity(cap, by = "zone", measures = c("sites", "floor
 | Plan-enabled capacity: Operative |  |  |  |  |
 |----|----|----|----|----|
 |  | Zone | Sites | Floor area (m²) | Dwellings |
-|  | HDR | 272 | 510,439 | 5,225 |
+|  | HDR | 272 | 510,439 | 5,237 |
 |  | IND | 24 | 97,673 | 0 |
 |  | LDR | 108 | 64,707 | 102 |
 |  | MDR | 714 | 727,969 | 7,545 |
 |  | MU | 176 | 383,313 | 2,131 |
 |  | TC | 85 | 256,000 | 1,342 |
-| Total | — | 1,379 | 2,040,100 | 16,345 |
+| Total | — | 1,379 | 2,040,100 | 16,357 |
 | Plan-enabled, gross, blank-slate capacity; dwellings at 78 m2 and 85% efficiency. |  |  |  |  |
 
 ``` r

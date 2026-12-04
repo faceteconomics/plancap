@@ -211,18 +211,18 @@ incrementally: only sites whose inputs differ are rebuilt.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/scenario_set.html">run_scenarios</a></span><span class="op">(</span><span class="va">set</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Operative: 4.7 s.</span></span>
-<span><span class="co">#&gt; PC1 as notified: 4.5 s, 154 sites copied from the baseline.</span></span>
+<span><span class="co">#&gt; PC1 as notified: 3.9 s, 528 sites copied from the baseline.</span></span>
 <span><span class="va">cmp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/compare_scenarios.html">compare_scenarios</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span></span>
 <span><span class="va">cmp</span></span>
 <span><span class="co">#&gt; &lt;plancap comparison&gt; baseline <span style="color: #0000BB;">"Operative"</span></span></span>
 <span><span class="co">#&gt;         scenario sites land_area floor_area residential_floor_area dwellings</span></span>
-<span><span class="co">#&gt;        Operative 1,379 1,064,000  2,040,100              1,635,826    16,345</span></span>
-<span><span class="co">#&gt;  PC1 as notified 1,386 1,064,000  2,264,277              1,879,889    19,041</span></span>
+<span><span class="co">#&gt;        Operative 1,379 1,064,000  2,040,100              1,635,826    16,357</span></span>
+<span><span class="co">#&gt;  PC1 as notified 1,386 1,064,000  2,264,277              1,879,889    19,053</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; ── PC1 as notified against Operative </span></span>
 <span><span class="co">#&gt; floor_area: 2,040,100 to 2,264,277 (+224,177, +11.0%)</span></span>
 <span><span class="co">#&gt; residential_floor_area: 1,635,826 to 1,879,889 (+244,063, +14.9%)</span></span>
-<span><span class="co">#&gt; dwellings: 16,345 to 19,041 (+2,696, +16.5%)</span></span>
+<span><span class="co">#&gt; dwellings: 16,357 to 19,053 (+2,696, +16.5%)</span></span>
 <span><span class="co">#&gt; Drivers of the floor area change: rules +206,042, zoning +111,360, layers</span></span>
 <span><span class="co">#&gt; -89,764, parcels -3,461.</span></span>
 <span><span class="co">#&gt; Sites: neighbour_effect 26, overlay_added 4, parcel_changed 19, rezoned 337,</span></span>
@@ -334,7 +334,7 @@ has a place. A common geography (<code>areas =</code> or
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Operative -&gt; PC1 as notified: transitions reproduce dwellings:</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Operative -&gt; PC1 as notified: zones reproduce dwellings:</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Operative -&gt; PC1 as notified: height bands reproduce dwellings:</span></span>
-<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Operative -&gt; PC1 as notified: sites reproduce dwellings: 19041.00 of 19041.00</span></span>
+<span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Operative -&gt; PC1 as notified: sites reproduce dwellings: 19053.00 of 19053.00</span></span>
 <span><span class="co">#&gt; <span style="color: #00BB00;">✔</span> Operative -&gt; PC1 as notified: land reconciles: 1064000 to 1064000 m2 (0 only in the baseline, 0 only in the scenario)</span></span></code></pre></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

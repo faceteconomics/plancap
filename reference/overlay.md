@@ -18,6 +18,7 @@ overlay(
   floor_value = NULL,
   height_conversion = NULL,
   surface_datum = NULL,
+  extent = NULL,
   filter = NULL,
   removes = NULL,
   buffer = NULL,
@@ -89,6 +90,14 @@ overlay(
   For height surfaces: `"absolute"` if the raster holds elevations (the
   scenario then needs a `dem`), `"ground"` if it holds heights above
   ground.
+
+- extent:
+
+  For height surfaces: a polygon layer marking where the surface
+  applies, where the raster holds values beyond it (several viewshafts
+  in one raster, say). A site is under the surface only where the extent
+  covers it (by `overlay_min_area`,
+  [`rulebook_defaults()`](https://faceteconomics.github.io/plancap/reference/rulebook_defaults.md)).
 
 - filter:
 

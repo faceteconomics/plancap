@@ -115,7 +115,11 @@ zone_changes(...)
   change's `setbacks` replace. The zone's setbacks of other kinds are
   kept. Defaults to the kinds that appear in the change's `setbacks`;
   give it with an empty `setbacks` list to remove every rule of a kind
-  (e.g. a precinct with no recession plane).
+  (e.g. a precinct with no recession plane). And `clears`: rules of the
+  zone the change takes away without replacing, as paths into the zone
+  (`"ratios.coverage_max"`, `"form.max_floorplate"`,
+  `"density.large_site.max_average_area"`), for a precinct that says a
+  zone standard does not apply.
 
 ## Value
 

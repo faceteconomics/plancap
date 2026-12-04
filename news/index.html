@@ -51,6 +51,21 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9000" id="plancap-0009000">plancap 0.0.0.9000<a class="anchor" aria-label="anchor" href="#plancap-0009000"></a></h2>
 <div class="section level3">
+<h3 id="whole-councils-against-capacityengine-0-0-0-9000">Whole councils against capacityengine<a class="anchor" aria-label="anchor" href="#whole-councils-against-capacityengine-0-0-0-9000"></a></h3>
+<ul><li>Incremental runs reuse far more: a site’s signature no longer holds row positions (a rezoning or subdivision elsewhere shifted every later site), and an exclusion enters only the signatures of the sites it takes land from, so switching one on or off rebuilds those sites alone.</li>
+<li>New defaults <code>overlay_coverage</code> (<code>"majority"</code>, or <code>"any"</code> as capacityengine: every overlay covering <code>overlay_min_area</code> of a site, the most restrictive feature) and <code>surface_sample</code> (<code>"centres"</code>, or <code>"touched"</code> as capacityengine: a surface’s lowest point over every cell a site reaches into). The converted Auckland, Christchurch and Wellington rulebooks use capacityengine’s.</li>
+<li>Height surfaces take an <code>extent</code>: a polygon layer marking where the surface applies, for rasters holding several (Wellington’s viewshafts).</li>
+<li>Overlay and site intersections ask GEOS with the tree on the sites, which stops large overlay polygons holding gigabytes (as capacityengine item 379).</li>
+<li>Zone changes take <code>clears</code>: zone rules a precinct takes away without replacing (<code>"ratios.coverage_max"</code>, <code>"form.max_floorplate"</code>). The converter writes capacityengine’s null overrides as these (Franklin 2’s coverage, Dairy Flat’s floorplate, 18 precincts’ large-site average).</li>
+<li>A height that states its storeys sets the storey height ahead of the zone’s own (15 m in three storeys: 5 m storeys), as capacityengine; a height from an overlay still uses the zone’s.</li>
+<li>Water features of type <code>"setback"</code> are mapped setback areas (Christchurch’s Water Body Setback), removed from the sites they cover as drawn.</li>
+<li>A precinct dwelling total is shared out in whole dwellings that add up to it (largest remainder); rounding each site down left precincts of one-dwelling sites far under their totals.</li>
+<li>Ground tables reach zone-split pieces through their parent site (a sliver of another zone had left a site without ground, so no height surface).</li>
+<li>Fixed: a precinct total over sites without capacity, and an empty height surface extent, no longer stop a run.</li>
+<li>
+<code>data-raw/gate/</code> runs whole councils: <code>export_ce_region.R</code> (capacityengine side), <code>run_region.R</code> / <code>run_region.ps1</code> (plancap, several workers, waiting while memory is short) and <code>summarise_region.R</code>.</li>
+</ul></div>
+<div class="section level3">
 <h3 id="hamilton-built-out-0-0-0-9000">Hamilton built out<a class="anchor" aria-label="anchor" href="#hamilton-built-out-0-0-0-9000"></a></h3>
 <ul><li>Hamilton’s rulebook covers the whole plan: residential, centres, business and industrial zones, precincts, heritage, natural areas and the High Flood Hazard Area of Plan Change 14 (proposed, flagged), and runs city-wide.</li>
 <li>New morphology settings <code>density_area</code> and <code>far_area</code> (<code>"gross"</code> or <code>"net"</code>): the land a density rule and a floor area ratio are measured on. The default, the whole site, keeps capacityengine’s results; Hamilton measures both on net site area, as its definitions say.</li>

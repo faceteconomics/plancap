@@ -115,6 +115,9 @@ cat(readLines(f)[1:30], sep = "\n")
 #>   terrain: stepped
 #>   max_ground_slope: 0.5
 #>   site_shape_factor: yes
+#>   overlay_coverage: majority
+#>   overlay_min_area: 1.0
+#>   surface_sample: centres
 #>   large_site:
 #>     method: divisor
 #>     threshold: 10000.0
@@ -124,9 +127,6 @@ cat(readLines(f)[1:30], sep = "\n")
 #>   efficiency: 0.85
 #>   min_one_dwelling: yes
 #>   source: Assumed average dwelling, 85% of floor area in dwellings
-#> variant_choice: max
-#> zone_map:
-#>   RES: RES
 identical(read_rulebook(f)$zones, rb$zones)
 #> [1] FALSE
 ```

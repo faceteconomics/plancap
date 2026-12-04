@@ -72,6 +72,7 @@ applies. The spatial data is supplied at run time under the overlay's
 <span>  floor_value <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  height_conversion <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  surface_datum <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  extent <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  filter <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  removes <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  buffer <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -139,6 +140,13 @@ values the table does not list.</p></dd>
 <dd><p>For height surfaces: <code>"absolute"</code> if the raster holds
 elevations (the scenario then needs a <code>dem</code>), <code>"ground"</code> if it holds
 heights above ground.</p></dd>
+
+
+<dt id="arg-extent">extent<a class="anchor" aria-label="anchor" href="#arg-extent"></a></dt>
+<dd><p>For height surfaces: a polygon layer marking where the
+surface applies, where the raster holds values beyond it (several
+viewshafts in one raster, say). A site is under the surface only where
+the extent covers it (by <code>overlay_min_area</code>, <code><a href="rulebook_defaults.html">rulebook_defaults()</a></code>).</p></dd>
 
 
 <dt id="arg-filter">filter<a class="anchor" aria-label="anchor" href="#arg-filter"></a></dt>

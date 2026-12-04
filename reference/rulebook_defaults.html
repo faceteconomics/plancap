@@ -99,6 +99,25 @@ limit; <code>NULL</code> means such zones are flagged and given no stand-in.</p>
 (<code>"divisor"</code>: dwellings = net land / area per dwelling; or
 <code>"envelope"</code>).</p></dd>
 
+<dt><code>overlay_coverage</code></dt>
+<dd><p>Which parameter and height overlays apply to a
+site partly under them: <code>"majority"</code> (the default; an overlay covering
+at least half the site, and of several features the one covering most)
+or <code>"any"</code> (as capacityengine: every overlay covering at least
+<code>overlay_min_area</code> of the site, and of several features the lowest
+value).</p></dd>
+
+<dt><code>overlay_min_area</code></dt>
+<dd><p>With <code>overlay_coverage = "any"</code>, the least
+area (m2) an overlay must cover; a site only touching an overlay along
+its boundary is not under it. 1.</p></dd>
+
+<dt><code>surface_sample</code></dt>
+<dd><p>Which raster cells give a height surface's lowest
+point over a site: <code>"centres"</code> (the default; cells whose centres are
+inside the site) or <code>"touched"</code> (as capacityengine: every cell the site
+reaches into).</p></dd>
+
 
 </dl></div>
 
@@ -133,6 +152,15 @@ limit; <code>NULL</code> means such zones are flagged and given no stand-in.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $large_site$method</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> [1] "divisor"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $overlay_coverage</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "majority"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $overlay_min_area</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 1</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> $surface_sample</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] "centres"</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 </code></pre></div>
     </div>

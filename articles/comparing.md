@@ -147,18 +147,18 @@ inputs differ are rebuilt.
 
 res <- run_scenarios(set)
 #> Operative: 4.7 s.
-#> PC1 as notified: 4.5 s, 154 sites copied from the baseline.
+#> PC1 as notified: 3.9 s, 528 sites copied from the baseline.
 cmp <- compare_scenarios(res)
 cmp
 #> <plancap comparison> baseline "Operative"
 #>         scenario sites land_area floor_area residential_floor_area dwellings
-#>        Operative 1,379 1,064,000  2,040,100              1,635,826    16,345
-#>  PC1 as notified 1,386 1,064,000  2,264,277              1,879,889    19,041
+#>        Operative 1,379 1,064,000  2,040,100              1,635,826    16,357
+#>  PC1 as notified 1,386 1,064,000  2,264,277              1,879,889    19,053
 #> 
 #> ── PC1 as notified against Operative 
 #> floor_area: 2,040,100 to 2,264,277 (+224,177, +11.0%)
 #> residential_floor_area: 1,635,826 to 1,879,889 (+244,063, +14.9%)
-#> dwellings: 16,345 to 19,041 (+2,696, +16.5%)
+#> dwellings: 16,357 to 19,053 (+2,696, +16.5%)
 #> Drivers of the floor area change: rules +206,042, zoning +111,360, layers
 #> -89,764, parcels -3,461.
 #> Sites: neighbour_effect 26, overlay_added 4, parcel_changed 19, rezoned 337,
@@ -290,6 +290,6 @@ check_comparison(cmp)
 #> ✔ Operative -> PC1 as notified: transitions reproduce dwellings:
 #> ✔ Operative -> PC1 as notified: zones reproduce dwellings:
 #> ✔ Operative -> PC1 as notified: height bands reproduce dwellings:
-#> ✔ Operative -> PC1 as notified: sites reproduce dwellings: 19041.00 of 19041.00
+#> ✔ Operative -> PC1 as notified: sites reproduce dwellings: 19053.00 of 19053.00
 #> ✔ Operative -> PC1 as notified: land reconciles: 1064000 to 1064000 m2 (0 only in the baseline, 0 only in the scenario)
 ```
