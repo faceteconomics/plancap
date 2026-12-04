@@ -15,6 +15,7 @@ overlay(
   floor_value = NULL,
   height_conversion = NULL,
   surface_datum = NULL,
+  extent = NULL,
   filter = NULL,
   removes = NULL,
   buffer = NULL,
@@ -65,6 +66,11 @@ values the table does not list.}
 \item{surface_datum}{For height surfaces: \code{"absolute"} if the raster holds
 elevations (the scenario then needs a \code{dem}), \code{"ground"} if it holds
 heights above ground.}
+
+\item{extent}{For height surfaces: a polygon layer marking where the
+surface applies, where the raster holds values beyond it (several
+viewshafts in one raster, say). A site is under the surface only where
+the extent covers it (by \code{overlay_min_area}, \code{\link[=rulebook_defaults]{rulebook_defaults()}}).}
 
 \item{filter}{Named list: attribute to accepted values, applied when the
 layer is read.}

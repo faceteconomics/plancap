@@ -18,7 +18,9 @@ apply_changes <- function(z, ch, add_only = FALSE) {
     z$setbacks <- (z$setbacks %||% list())[keep]
   }
   if (length(sb)) z$setbacks <- c(z$setbacks %||% list(), sb)
-  for (f in setdiff(names(ch), c("setbacks", "replaces_setbacks", "additions",
+  # Zone rules the change takes away without replacing.
+  for (p in unlist(ch$clears)) z <- remove_path(z, strsplit(p, ".", fixed = TRUE)[[1]])
+  for (f in setdiff(names(ch), c("setbacks", "replaces_setbacks", "additions", "clears",
                                  "zone_parameters", "totals", "total_group"))) {
     if (f %in% c("ratios", "form", "density", "use") && is.list(z[[f]])) {
       z[[f]] <- utils::modifyList(z[[f]], ch[[f]])
@@ -28,6 +30,17 @@ apply_changes <- function(z, ch, add_only = FALSE) {
   }
   if (!is.null(ch$additions)) z <- apply_changes(z, ch$additions, add_only = TRUE)
   z
+}
+
+remove_path <- function(x, path) {
+  if (!is.list(x) || !length(path) || is.null(x[[path[1]]])) return(x)
+  if (length(path) == 1) {
+    x[[path[1]]] <- NULL
+  } else {
+    x[[path[1]]] <- remove_path(x[[path[1]]], path[-1])
+    if (is.list(x[[path[1]]]) && !length(x[[path[1]]])) x[[path[1]]] <- NULL
+  }
+  x
 }
 
 # Effective rules per site. Sites sharing a zone, the same areas and
@@ -48,15 +61,25 @@ resolve_sites <- function(prep, rb, site_mods = NULL) {
   pov <- names(Filter(function(o) identical(o$type, "parameters") && !isFALSE(o$enabled), rb$overlays))
   pov <- pov[order(vapply(rb$overlays[pov], function(o) o$precedence %||% 0, 0))]
   hov <- names(Filter(function(o) identical(o$type, "height") && !isFALSE(o$enabled), rb$overlays))
+  # Which overlays a site is under: those covering half of it (the feature
+  # covering most), or, as capacityengine, any covering a square metre (the
+  # most restrictive feature).
+  dflt <- utils::modifyList(rulebook_defaults(), rb$defaults %||% list())
+  any_cover <- identical(dflt$overlay_coverage, "any")
+  under <- if (any_cover) {
+    ovs$share * s$area[match(ovs$site_id, ids)] >= (dflt$overlay_min_area %||% 1)
+  } else {
+    ovs$share >= 0.5
+  }
 
   # Per-site key parts.
   area_key <- tapply(paste(areas$area, areas$sub_area, sep = "/"), factor(areas$site_id, levels = ids),
                      paste, collapse = ";")
-  pv <- ovs[ovs$overlay %in% pov & ovs$share >= 0.5, , drop = FALSE]
+  pv <- ovs[ovs$overlay %in% pov & under, , drop = FALSE]
   pov_key <- tapply(pv$overlay, factor(pv$site_id, levels = ids), function(x) paste(sort(unique(x)), collapse = ";"))
-  hv <- ovs[ovs$overlay %in% hov & !is.na(ovs$value), , drop = FALSE]
-  hv <- hv[order(hv$site_id, hv$overlay, -hv$share), , drop = FALSE]
-  hv <- hv[!duplicated(hv[c("site_id", "overlay")]) & hv$share >= 0.5, , drop = FALSE]
+  hv <- ovs[ovs$overlay %in% hov & !is.na(ovs$value) & under, , drop = FALSE]
+  hv <- hv[order(hv$site_id, hv$overlay, if (any_cover) hv$value else -hv$share), , drop = FALSE]
+  hv <- hv[!duplicated(hv[c("site_id", "overlay")]), , drop = FALSE]
   hov_key <- tapply(paste(hv$overlay, hv$value, sep = "="), factor(hv$site_id, levels = ids),
                     paste, collapse = ";")
   mod_key <- rep(NA_character_, n)
@@ -144,21 +167,25 @@ resolve_one <- function(site_id, zk, rb, areas, pov, pv, hov, hv, mods = NULL) {
 # site's height (capacityengine item 245).
 zone_storey_height <- function(rb, z, zone_key) {
   base <- rb$zones[[zone_key]] %||% z
-  storey_height_of(base, rb$defaults$storey_height %||% 3)
+  storey_height_of(base, rb$defaults$storey_height %||% 3, storeys_first = FALSE)
 }
 
 # A zone's own storey height (capacityengine item 245): stated, or its
 # occupiable height over its stated storeys, or its occupiable height divided
 # into as many default-height storeys as fit (20 m: six of 3.33 m), or the
 # default where the zone states no height.
-storey_height_of <- function(z, default) {
-  if (!is.null(z$storey_height)) return(z$storey_height)
+storey_height_of <- function(z, default, storeys_first = TRUE) {
   h <- z$height
   occ <- h$occupiable %||% (if (is.numeric(h$value)) h$value - (h$roof_allowance %||% 0))
-  if (!is.null(occ) && !is.na(occ)) {
-    if (!is.null(h$storeys) && h$storeys > 0) return(occ / h$storeys)
-    if (occ >= default) return(occ / floor(occ / default))
-  }
+  has_occ <- !is.null(occ) && length(occ) == 1 && !is.na(occ)
+  # A stated storey count and the height it comes with define the storey
+  # height together, ahead of the zone's own storey height (as
+  # capacityengine: 15 m and three storeys are 5 m storeys). For a height
+  # from elsewhere (an overlay), the zone's stated storey height stands.
+  if (storeys_first && has_occ && !is.null(h$storeys) && h$storeys > 0) return(occ / h$storeys)
+  if (!is.null(z$storey_height)) return(z$storey_height)
+  if (has_occ && !is.null(h$storeys) && h$storeys > 0) return(occ / h$storeys)
+  if (has_occ && occ >= default) return(occ / floor(occ / default))
   default
 }
 

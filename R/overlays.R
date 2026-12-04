@@ -31,6 +31,10 @@
 #' @param surface_datum For height surfaces: `"absolute"` if the raster holds
 #'   elevations (the scenario then needs a `dem`), `"ground"` if it holds
 #'   heights above ground.
+#' @param extent For height surfaces: a polygon layer marking where the
+#'   surface applies, where the raster holds values beyond it (several
+#'   viewshafts in one raster, say). A site is under the surface only where
+#'   the extent covers it (by `overlay_min_area`, [rulebook_defaults()]).
 #' @param filter Named list: attribute to accepted values, applied when the
 #'   layer is read.
 #' @param removes For exclusions: `"all"` (every building) or `"residential"`
@@ -66,7 +70,7 @@
 overlay <- function(id, type = c("height", "height_surface", "exclusion", "parameters", "flag"),
                     layer, combine = NULL, value = NULL, value_field = NULL,
                     value_map = NULL, floor_value = NULL, height_conversion = NULL,
-                    surface_datum = NULL, filter = NULL,
+                    surface_datum = NULL, extent = NULL, filter = NULL,
                     removes = NULL, buffer = NULL, applies_to_zones = NULL,
                     parameters = NULL, additions = NULL, enabled = TRUE,
                     precedence = 0, label = NULL, source = NULL, notes = NULL) {
@@ -83,6 +87,7 @@ overlay <- function(id, type = c("height", "height_surface", "exclusion", "param
   check_string(value_field)
   check_number(floor_value, lower = 0)
   check_choice(surface_datum, c("absolute", "ground"))
+  check_string(extent)
   if (!is.null(height_conversion)) {
     tb <- height_conversion$table
     if (is.data.frame(tb)) tb <- lapply(seq_len(nrow(tb)), function(i) as.list(tb[i, c("total", "occupiable")]))
@@ -105,7 +110,7 @@ overlay <- function(id, type = c("height", "height_surface", "exclusion", "param
   o <- compact(list(
     label = label, type = type, layer = layer, combine = combine, value = value,
     value_field = value_field, value_map = value_map, floor_value = floor_value,
-    height_conversion = height_conversion, surface_datum = surface_datum,
+    height_conversion = height_conversion, surface_datum = surface_datum, extent = extent,
     filter = filter, removes = removes, buffer = buffer,
     applies_to_zones = applies_to_zones,
     parameters = if (!is.null(parameters)) unclass(parameters),

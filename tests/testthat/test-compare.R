@@ -25,6 +25,33 @@ test_that("a scenario set runs incrementally and equals full runs", {
   expect_gt(res[["Taller B"]]$report$envelope$copied_from_baseline, 0)
 })
 
+test_that("only the sites a change reaches are rebuilt", {
+  base <- cmp_base()
+  b0 <- estimate_capacity(base)
+  n <- nrow(b0$sites)
+  copied <- function(sc) {
+    inc <- estimate_capacity(sc, baseline = b0)
+    full <- estimate_capacity(sc)
+    expect_equal(inc$sites$floor_area, full$sites$floor_area)
+    expect_equal(inc$sites$dwellings, full$sites$dwellings)
+    inc$report$envelope$copied_from_baseline
+  }
+  # A subdivided parcel shifts every later site's row; the others are copied.
+  p <- fixture_parcels()
+  split <- sf::st_sf(parcel_id = c("P1a", "P1b"), title_id = NA,
+                     geometry = sf::st_sfc(rect(20, 0, 30, 30), rect(30, 0, 40, 30), crs = NZTM))
+  sub <- scenario_change(base, "Subdivided", parcels = rbind(p[p$parcel_id != "P1", ], split))
+  expect_gte(copied(sub), n - 3)
+  # An exclusion switched on or off reaches only the site under it.
+  hz <- sf::st_sf(geometry = sf::st_sfc(rect(20, 15, 40, 30), crs = NZTM))
+  rb_x <- add_overlay(cmp_rb(), overlay("hz", "exclusion", layer = "hazard", source = "h"))
+  on <- scenario_change(base, "Hazard", rulebook = rb_x, layers = list(hazard = hz))
+  expect_identical(copied(on), n - 1L)
+  b0 <- estimate_capacity(on)
+  off <- scenario_change(on, "Hazard off", rulebook = set_rule(rb_x, "overlays.hz.enabled", FALSE))
+  expect_identical(copied(off), n - 1L)
+})
+
 test_that("a rule change is attributed to the rules, site by site", {
   base <- cmp_base()
   taller <- scenario_change(base, "Taller B", rulebook = set_rule(cmp_rb(), "zones.B.height",

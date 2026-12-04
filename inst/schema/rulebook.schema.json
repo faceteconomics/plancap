@@ -103,6 +103,22 @@
           "type": "number",
           "exclusiveMinimum": 0
         },
+        "overlay_coverage": {
+          "enum": [
+            "majority",
+            "any"
+          ]
+        },
+        "overlay_min_area": {
+          "type": "number",
+          "minimum": 0
+        },
+        "surface_sample": {
+          "enum": [
+            "centres",
+            "touched"
+          ]
+        },
         "large_site": {
           "type": "object",
           "additionalProperties": false,
@@ -1211,6 +1227,13 @@
           },
           "description": "In a set of zone changes: the setback kinds the change's setbacks replace; the zone's other setbacks are kept."
         },
+        "clears": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "In a set of zone changes: zone rules taken away without replacing, as paths into the zone (ratios.coverage_max, form.max_floorplate)."
+        },
         "ratios": {
           "type": "object",
           "additionalProperties": false,
@@ -1379,6 +1402,10 @@
             "ground"
           ],
           "description": "For height surfaces: whether raster values are elevations (absolute, the default) or heights above ground."
+        },
+        "extent": {
+          "type": "string",
+          "description": "For height surfaces: a polygon layer marking where the surface applies; a site is under it only where the extent covers it."
         },
         "filter": {
           "type": "object",
@@ -1720,6 +1747,13 @@
             ]
           },
           "description": "In a set of zone changes: the setback kinds the change's setbacks replace; the zone's other setbacks are kept."
+        },
+        "clears": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "In a set of zone changes: zone rules taken away without replacing, as paths into the zone (ratios.coverage_max, form.max_floorplate)."
         },
         "ratios": {
           "type": "object",

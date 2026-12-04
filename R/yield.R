@@ -395,9 +395,22 @@ area_totals <- function(dwell, s, prep, rb) {
   }
   for (g in unique(groups)) {
     i <- match(g$sites, s$site_id)
-    tot <- sum(dwell[i])
+    i <- i[!is.na(i)]
+    if (!length(i)) next
+    tot <- sum(dwell[i], na.rm = TRUE)
     if (tot > g$cap && tot > 0) {
-      dwell[i] <- floor(dwell[i] * g$cap / tot)
+      # Shares of the total, in whole dwellings that add up to it (largest
+      # remainder): rounding each site down would leave a precinct of
+      # one-dwelling sites far under its total.
+      share <- dwell[i] * g$cap / tot
+      share[is.na(share)] <- 0
+      whole <- floor(share)
+      left <- round(g$cap - sum(whole))
+      if (left > 0) {
+        o <- order(-(share - whole))[seq_len(min(left, length(share)))]
+        whole[o] <- whole[o] + 1
+      }
+      dwell[i] <- ifelse(is.na(dwell[i]), dwell[i], whole)
       capped[i] <- TRUE
       applied <- applied + 1L
     }

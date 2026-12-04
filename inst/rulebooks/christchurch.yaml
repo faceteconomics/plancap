@@ -1,6 +1,6 @@
 # Christchurch District Plan (Christchurch)
 #
-# Converted from capacityengine's ccc-dp-2025.yaml on 2026-11-21.
+# Converted from capacityengine's ccc-dp-2025.yaml on 2026-11-27.
 # A dated worked example, maintained by the package author: check the plan
 # itself before relying on any value. Values carry their rule citation where
 # the source bundle recorded one (validate_rulebook() lists those without).
@@ -19,13 +19,16 @@ plan:
   source: Christchurch District Plan, ePlan text as updated 19 September 2025, read
     26 October 2026
   notes: Converted from the capacityengine bundle ccc-dp-2025.yaml by plancap data-raw/convert_capacityengine.R
-    on 2026-11-21. Precinct areas match a precinct_key column holding the normalised
+    on 2026-11-27. Precinct areas match a precinct_key column holding the normalised
     precinct name.
 defaults:
   storey_height: 3.0
   min_floorplate: 30.0
   level_reference: ceiling
   no_limit_height: 216.0
+  overlay_coverage: any
+  overlay_min_area: 1.0
+  surface_sample: touched
   large_site:
     method: divisor
     threshold: 10000.0
@@ -2155,6 +2158,7 @@ overlays:
     type: height_surface
     layer: airspace_christchurch
     combine: cap
+    extent: airport_surface_extent
     enabled: yes
     precedence: 100.0
     source: CDP 6.7.4.4; 6.7.4.1.6 PR1 (penetration prohibited)

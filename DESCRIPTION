@@ -33,6 +33,7 @@ Imports:
     wk,
     yaml
 Suggests:
+    exactextractr,
     gt,
     knitr,
     mapgl,

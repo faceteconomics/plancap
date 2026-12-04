@@ -310,15 +310,23 @@ attach_ground <- function(pg, ground) {
     mx <- (seg$x0 + seg$x1) / 2
     my <- (seg$y0 + seg$y1) / 2
     by_site <- split(seq_len(nrow(g)), g$site_id)
+    # A site cut again by zoning (a sliver of another zone) takes its
+    # parent's levels.
+    par <- seg$parent_id %||% pg$sites$parent_id[match(seg$site_id, pg$sites$site_id)] %||% seg$site_id
     seg$ground <- vapply(seq_len(nrow(seg)), function(i) {
-      k <- by_site[[seg$site_id[i]]]
+      k <- by_site[[seg$site_id[i]]] %||% by_site[[par[i]]]
       if (is.null(k)) return(NA_real_)
       g$ground[k[which.min((g$x[k] - mx[i])^2 + (g$y[k] - my[i])^2)]]
     }, 0)
   } else {
     seg$ground <- g$ground[match(key, paste(g$site_id, g$seq))]
   }
-  pg$sites$ground_mean <- ground$sites$ground_mean[match(pg$sites$site_id, ground$sites$site_id)]
+  gm <- ground$sites$ground_mean[match(pg$sites$site_id, ground$sites$site_id)]
+  if (!is.null(pg$sites$parent_id)) {
+    miss <- is.na(gm)
+    gm[miss] <- ground$sites$ground_mean[match(pg$sites$parent_id[miss], ground$sites$site_id)]
+  }
+  pg$sites$ground_mean <- gm
   pg$segments <- seg
   pg
 }

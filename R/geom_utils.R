@@ -144,7 +144,7 @@ bearing_diff <- function(a, b) {
 shared_length <- function(seg_geom, layer_geom, tolerance) {
   if (!length(layer_geom)) return(numeric(length(seg_geom)))
   target <- if (tolerance > 0) geos::geos_buffer(layer_geom, tolerance) else layer_geom
-  cand <- geos::geos_intersects_matrix(seg_geom, target)
+  cand <- intersects_by_x(seg_geom, target)
   out <- numeric(length(seg_geom))
   n_cand <- lengths(cand)
   if (!any(n_cand)) return(out)
@@ -156,10 +156,25 @@ shared_length <- function(seg_geom, layer_geom, tolerance) {
   pmin(out, geos::geos_length(seg_geom))
 }
 
+# geos_intersects_matrix(x, y), asked the other way round: the same pairs, as
+# a list over `x` of indices into `y`. With many small `x` (sites, segments)
+# and a few large `y` (overlay features), geos 0.2.x keeps memory it never
+# gives back when asked as (x, y): gigabytes for one large polygon against a
+# city's sites (capacityengine item 379). With the tree on `x` it uses none.
+intersects_by_x <- function(x, y) {
+  if (!length(x)) return(list())
+  if (!length(y)) return(rep(list(integer()), length(x)))
+  rev <- geos::geos_intersects_matrix(y, x)
+  xi <- unlist(rev, use.names = FALSE)
+  yi <- rep(seq_along(rev), lengths(rev))
+  o <- order(xi, yi)
+  unname(lapply(split(yi[o], factor(xi[o], levels = seq_along(x))), as.integer))
+}
+
 # Area of overlap between each site and each feature of a polygon layer, as a
 # long table. STRtree candidates, then exact intersection areas.
 overlap_table <- function(site_geom, feat_geom, min_area = 0.01) {
-  cand <- geos::geos_intersects_matrix(site_geom, feat_geom)
+  cand <- intersects_by_x(site_geom, feat_geom)
   n <- lengths(cand)
   if (!sum(n)) return(data.frame(site = integer(), feature = integer(), area = numeric()))
   si <- rep(seq_along(cand), n)

@@ -80,6 +80,19 @@ rulebook_schema_version <- function() "0.1"
 #'     `deduction` (share of land for roads and reserves, 0.25) and `method`
 #'     (`"divisor"`: dwellings = net land / area per dwelling; or
 #'     `"envelope"`).}
+#'   \item{`overlay_coverage`}{Which parameter and height overlays apply to a
+#'     site partly under them: `"majority"` (the default; an overlay covering
+#'     at least half the site, and of several features the one covering most)
+#'     or `"any"` (as capacityengine: every overlay covering at least
+#'     `overlay_min_area` of the site, and of several features the lowest
+#'     value).}
+#'   \item{`overlay_min_area`}{With `overlay_coverage = "any"`, the least
+#'     area (m2) an overlay must cover; a site only touching an overlay along
+#'     its boundary is not under it. 1.}
+#'   \item{`surface_sample`}{Which raster cells give a height surface's lowest
+#'     point over a site: `"centres"` (the default; cells whose centres are
+#'     inside the site) or `"touched"` (as capacityengine: every cell the site
+#'     reaches into).}
 #' }
 #' @export
 #' @examples
@@ -87,7 +100,8 @@ rulebook_schema_version <- function() "0.1"
 rulebook_defaults <- function() {
   list(storey_height = 3, min_floorplate = 30, level_reference = "ceiling",
        terrain = "stepped", max_ground_slope = 0.5, site_shape_factor = TRUE,
-       large_site = list(threshold = 10000, deduction = 0.25, method = "divisor"))
+       large_site = list(threshold = 10000, deduction = 0.25, method = "divisor"),
+       overlay_coverage = "majority", overlay_min_area = 1, surface_sample = "centres")
 }
 
 #' Morphology defaults

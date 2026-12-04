@@ -73,7 +73,10 @@ plus \code{replaces_setbacks}: the setback kinds (\code{"yard"}, \code{"plane"},
 \code{setbacks} replace. The zone's setbacks of other kinds are kept. Defaults
 to the kinds that appear in the change's \code{setbacks}; give it with an empty
 \code{setbacks} list to remove every rule of a kind (e.g. a precinct with no
-recession plane).}
+recession plane). And \code{clears}: rules of the zone the change takes away
+without replacing, as paths into the zone (\code{"ratios.coverage_max"},
+\code{"form.max_floorplate"}, \code{"density.large_site.max_average_area"}), for
+a precinct that says a zone standard does not apply.}
 }
 \value{
 A list with class \code{plancap_zone}.

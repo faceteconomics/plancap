@@ -412,16 +412,22 @@ access_legs <- function(site_geom, seg_geom, seg_site_idx, seg_class, candidates
   list(site_idx = rear[ul], area = geos::geos_area(geom), geom = geom)
 }
 
+# A water feature's yard class from its type. "setback" is a mapped setback
+# area (Christchurch's Water Body Setback, District Plan 6.6): removed from the
+# sites it covers as drawn, with no yard measured from it.
 water_tag_of <- function(type) {
   t <- tolower(as.character(type))
-  ifelse(grepl("coast|sea|ocean|harbour|marine", t), "coastal",
-         ifelse(grepl("lake|pond|reservoir", t), "lakeside", "riparian"))
+  ifelse(t %in% "setback", "setback",
+         ifelse(grepl("coast|sea|ocean|harbour|marine", t), "coastal",
+                ifelse(grepl("lake|pond|reservoir", t), "lakeside", "riparian")))
 }
 
 tag_water <- function(seg, water, max_distance) {
+  if ("type" %in% names(water)) water <- water[water_tag_of(water$type) != "setback", ]
+  if (!nrow(water)) return(seg)
   wg <- as_geos(water)
   tag <- if ("type" %in% names(water)) water_tag_of(water$type) else rep("riparian", nrow(water))
-  cand <- geos::geos_intersects_matrix(seg$geom, geos::geos_buffer(wg, max_distance))
+  cand <- intersects_by_x(seg$geom, geos::geos_buffer(wg, max_distance))
   n <- lengths(cand)
   if (!sum(n)) return(seg)
   s <- rep(seq_along(cand), n)

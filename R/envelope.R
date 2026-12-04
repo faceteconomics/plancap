@@ -103,10 +103,9 @@ build_envelopes <- function(x, rulebook = NULL, variant_choice = NULL, include_d
                    ground_mode = rb$ground$mode %||% "most_restrictive",
                    version = as.character(utils::packageVersion("plancap")))
 
+  # Exclusions enter each site's signature as the land they take from it, so
+  # a changed exclusion reaches only the sites it touches.
   excl <- exclusion_layers(rb, layers, sf::st_crs(prep$sites))
-  # Exclusion land enters each site's signature as the land on that site, so
-  # a changed exclusion layer reaches only the sites it touches.
-  settings$exclusion_hash <- rlang::hash(lapply(excl, function(e) e[setdiff(names(e), "geom")]))
   surf <- sample_surfaces(prep, rb, layers, dflt)
   mods <- surf$mods
   if (!is.null(height_add) && length(height_add)) {
@@ -178,7 +177,9 @@ site_signatures <- function(prep, res, settings, bands = NULL, excl = list()) {
   cols <- intersect(c("boundary_class", "tags", "x0", "y0", "x1", "y1", "outward_bearing",
                       "dist_from_frontage", "adjacent_tokens", "adjacent_area", "ground",
                       "existing_front_setback"), names(seg))
-  seg_by <- split(seg[cols], factor(seg$site_id, levels = s$site_id))
+  # Row names are positions in the whole set: a site added or merged
+  # elsewhere shifts them, so they are dropped from what is hashed.
+  seg_by <- lapply(split(seg[cols], factor(seg$site_id, levels = s$site_id)), unname_rows)
   wkb <- wk::as_wkb(sf::st_geometry(s))
   legs <- prep$access_legs
   leg_by <- split(as.numeric(legs$area), factor(legs$site_id, levels = s$site_id))
@@ -187,24 +188,36 @@ site_signatures <- function(prep, res, settings, bands = NULL, excl = list()) {
                                                "slope", "ground_mean", "depth", "width", "frontage"),
                                              names(s))]
   env_settings <- settings[c("level_reference", "min_floorplate", "include_density", "choice",
-                             "max_storeys", "defaults", "version", "exclusion_hash", "terrain",
+                             "max_storeys", "defaults", "version", "terrain",
                              "max_ground_slope", "morphology")]
   w_sig <- rlang::hash(prep$water)
   band_by <- if (!is.null(bands) && nrow(bands)) split(paste(bands$upper, round(geos::geos_area(bands$geom), 3)),
                                                       factor(bands$site_id, levels = s$site_id)) else list()
   ex_by <- vector("list", nrow(s))
   if (length(excl)) {
+    # Each exclusion reaches only the sites it touches: its definition and
+    # the land it takes from the site enter that site's signature.
     sg <- as_geos(s)
-    for (e in excl) {
-      hit <- which(geos::geos_intersects(sg, rep(e$geom, length(sg))))
-      for (i in hit) ex_by[[i]] <- c(ex_by[[i]], round(geos::geos_area(geos::geos_intersection(sg[i], e$geom)), 3))
+    for (id in names(excl)) {
+      e <- excl[[id]]
+      e_sig <- rlang::hash(c(list(id = id), e[setdiff(names(e), "geom")]))
+      hit <- which(lengths(intersects_by_x(sg, e$geom)) > 0)
+      for (i in hit) {
+        a <- round(geos::geos_area(geos::geos_intersection(sg[i], e$geom)), 3)
+        if (a > 0) ex_by[[i]] <- c(ex_by[[i]], e_sig, a)
+      }
     }
   }
   vapply(seq_len(nrow(s)), function(i) {
     if (is.na(res$param_id[i])) return(NA_character_)
-    rlang::hash(list(unclass(wkb[[i]]), seg_by[[i]], attrs[i, ], leg_by[[i]], dist_by[[i]],
+    rlang::hash(list(unclass(wkb[[i]]), seg_by[[i]], as.list(attrs[i, , drop = FALSE]), leg_by[[i]], dist_by[[i]],
                      res$param_id[i], env_settings, w_sig, band_by[[s$site_id[i]]], ex_by[[i]]))
   }, "")
+}
+
+unname_rows <- function(d) {
+  if (is.data.frame(d)) attr(d, "row.names") <- .set_row_names(nrow(d))
+  d
 }
 
 # ---- The storey loop -----------------------------------------------------------
@@ -253,7 +266,7 @@ envelope_core <- function(prep, res, rb, settings, idx, excl = list(), bands = N
   for (e in excl) {
     i <- live[is.null(e$zones) | zone_of[live] %in% e$zones]
     if (!length(i)) next
-    hit <- i[geos::geos_intersects(ground[i], rep(e$geom, length(i)))]
+    hit <- i[lengths(intersects_by_x(ground[i], e$geom)) > 0]
     if (!length(hit)) next
     if (e$removes == "all") {
       before <- geos::geos_area(ground[hit])
@@ -702,7 +715,13 @@ water_yards <- function(ground, sites, pid, params, water, live) {
   if (is.null(water) || !nrow(water)) return(ground)
   wg <- as_geos(water)
   wtag <- if ("type" %in% names(water)) water_tag_of(water$type) else rep("riparian", nrow(water))
-  for (tg in unique(wtag)) {
+  # Mapped setback areas come off every site they cover, as drawn.
+  if (any(wtag == "setback") && length(live)) {
+    zone <- geos::geos_unary_union(geos::geos_make_collection(geos::geos_make_valid(wg[wtag == "setback"])))
+    hit <- live[lengths(intersects_by_x(ground[live], zone)) > 0]
+    if (length(hit)) ground[hit] <- safe_difference(ground[hit], rep(zone, length(hit)))
+  }
+  for (tg in setdiff(unique(wtag), "setback")) {
     d <- vapply(live, function(i) {
       z <- params[[pid[i]]]
       v <- vapply(z$setbacks %||% list(), function(s) {
@@ -713,7 +732,7 @@ water_yards <- function(ground, sites, pid, params, water, live) {
     for (dist in setdiff(unique(d), 0)) {
       i <- live[d == dist]
       zone <- geos::geos_unary_union(geos::geos_make_collection(geos::geos_buffer(wg[wtag == tg], dist)))
-      hit <- i[geos::geos_intersects(ground[i], zone)]
+      hit <- i[lengths(intersects_by_x(ground[i], zone)) > 0]
       if (length(hit)) ground[hit] <- safe_difference(ground[hit], rep(zone, length(hit)))
     }
   }
@@ -903,6 +922,20 @@ sample_surfaces <- function(prep, rb, layers, dflt, covered_min = 0.99) {
       next
     }
     sel <- which(!is.na(sd$zone_key) & (is.null(d$applies_to_zones) | sd$zone_key %in% d$applies_to_zones))
+    # Only the sites the surface's extent covers, where it has one (one
+    # raster can hold several viewshafts, each with its own rules).
+    if (length(sel) && !is.null(d$extent)) {
+      ext <- layers[[d$extent]]
+      if (is.null(ext) || !inherits(ext, "sf")) {
+        missing <- c(missing, d$extent)
+        next
+      }
+      if (sf::st_crs(ext) != sf::st_crs(s)) ext <- sf::st_transform(ext, sf::st_crs(s))
+      tab <- overlap_table(as_geos(s[sel, ]), geos::geos_make_valid(as_geos(ext)))
+      # A feature covering the least area, as capacityengine's membership.
+      covered <- unique(tab$site[tab$area >= (dflt$overlay_min_area %||% 1)])
+      sel <- sel[sort(covered)]
+    }
     if (!length(sel)) next
     v <- terra::vect(sf::st_transform(s[sel, ], terra::crs(r)))
     # One extract: each site's cells (centres inside), for the lowest point
@@ -915,6 +948,16 @@ sample_surfaces <- function(prep, rb, layers, dflt, covered_min = 0.99) {
     n <- as.vector(table(f))
     cell <- prod(terra::res(r))
     cov <- pmin(1, n * cell / sd$area[sel])
+    if (identical(dflt$surface_sample, "touched")) {
+      # The lowest point over every cell the site reaches into, and the share
+      # covered weighted by each cell's part inside, as capacityengine. Only
+      # for sites under the surface (a cell centre inside): one grazing its
+      # edge is not under it, as capacityengine's extent polygon decides.
+      tc <- surface_touched(s[sel, ], r)
+      under <- !is.na(lo)
+      lo <- ifelse(under, tc$lo, NA_real_)
+      cov <- ifelse(under, pmin(1, tc$count * cell / sd$area[sel]), 0)
+    }
     ground <- if (absolute) sd$ground_mean[sel] else 0
     above <- pmax(lo - ground, 0)
     if (!is.null(d$floor_value)) above <- pmax(above, d$floor_value)
@@ -938,6 +981,21 @@ sample_surfaces <- function(prep, rb, layers, dflt, covered_min = 0.99) {
   }
   list(mods = if (length(mods)) do.call(rbind, mods) else empty$mods, bands = bands,
        missing = unique(missing))
+}
+
+# Lowest surface value over the cells each site reaches into, and the cells
+# covered (fractions of a cell count in part). exactextractr where installed
+# (what capacityengine uses); otherwise terra's touched cells, counted whole.
+surface_touched <- function(sites, r) {
+  probe <- sf::st_transform(sites, terra::crs(r))
+  if (requireNamespace("exactextractr", quietly = TRUE)) {
+    ex <- exactextractr::exact_extract(r, probe, c("min", "count"), progress = FALSE)
+    return(list(lo = as.numeric(ex[["min"]]), count = as.numeric(ex[["count"]])))
+  }
+  ex <- terra::extract(r, terra::vect(probe), touches = TRUE)
+  ok <- !is.na(ex[[2]])
+  f <- factor(ex$ID[ok], levels = seq_len(nrow(sites)))
+  list(lo = suppressWarnings(as.vector(tapply(ex[[2]][ok], f, min))), count = as.vector(table(f)))
 }
 
 # The parts of sites under a surface, by the height the surface allows there

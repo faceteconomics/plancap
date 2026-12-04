@@ -1,6 +1,6 @@
 # Wellington City District Plan 2024 (Wellington)
 #
-# Converted from capacityengine's wcc-dp-2024.yaml on 2026-11-21.
+# Converted from capacityengine's wcc-dp-2024.yaml on 2026-11-27.
 # A dated worked example, maintained by the package author: check the plan
 # itself before relying on any value. Values carry their rule citation where
 # the source bundle recorded one (validate_rulebook() lists those without).
@@ -19,13 +19,16 @@ plan:
   source: Wellington City 2024 District Plan, ePlan revision 154 (16 October 2026),
     read 29 October 2026
   notes: Converted from the capacityengine bundle wcc-dp-2024.yaml by plancap data-raw/convert_capacityengine.R
-    on 2026-11-21. Precinct areas match a precinct_key column holding the normalised
+    on 2026-11-27. Precinct areas match a precinct_key column holding the normalised
     precinct name.
 defaults:
   storey_height: 3.0
   min_floorplate: 30.0
   level_reference: ceiling
   no_limit_height: 216.0
+  overlay_coverage: any
+  overlay_min_area: 1.0
+  surface_sample: touched
   large_site:
     method: divisor
     threshold: 10000.0
@@ -793,6 +796,7 @@ overlays:
     layer: wial_ols
     combine: cap
     floor_value: 8.0
+    extent: wial_ols_extent
     enabled: yes
     precedence: 100.0
     source: 'WDP designation WIAL1, Conditions 1 (Obstacle Limitation Surfaces), 1-4:
@@ -805,6 +809,7 @@ overlays:
     layer: wial_ols_outer
     combine: cap
     floor_value: 30.0
+    extent: wial_ols_outer_extent
     enabled: yes
     precedence: 100.0
     source: 'WDP designation WIAL1, Conditions 1, 5: outer horizontal surface 162
@@ -814,6 +819,7 @@ overlays:
     type: height_surface
     layer: wcc_viewshaft
     combine: cap
+    extent: wcc_viewshaft_ccz
     applies_to_zones: BUS_CITY_CENTRE
     enabled: yes
     precedence: 90.0
@@ -825,6 +831,7 @@ overlays:
     layer: wcc_viewshaft
     combine: cap
     floor_value: 11.0
+    extent: wcc_viewshaft_mrz
     applies_to_zones:
       - RES_MRZ
       - RES_MRZ14
@@ -838,6 +845,7 @@ overlays:
     layer: wcc_viewshaft
     combine: cap
     floor_value: 21.0
+    extent: wcc_viewshaft_oriental_bay
     applies_to_zones:
       - RES_MRZ
       - RES_MRZ14
@@ -850,6 +858,7 @@ overlays:
     type: height_surface
     layer: wcc_viewshaft
     combine: cap
+    extent: wcc_viewshaft_kelburn
     applies_to_zones: RES_HRZ
     enabled: yes
     precedence: 90.0

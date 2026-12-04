@@ -209,6 +209,23 @@ conv_zone <- function(z, where, bundle, partial = FALSE, totals_env = NULL) {
     }
   }
   setbacks <- compact(setbacks)
+  # An override that sets a field to null takes the zone's away (Franklin 2:
+  # "coverage, landscaping and impervious area do not apply"; Dairy Flat: the
+  # 400 m2 floorplate goes with H1.6.7): plancap's `clears`.
+  clear_map <- c(coverage_max = "ratios.coverage_max", landscaping_min = "ratios.landscaping_min",
+                 impervious_max = "ratios.impervious_max", paved_max = "ratios.paved_max",
+                 far_max = "ratios.far_max", max_floorplate_m2 = "form.max_floorplate",
+                 max_tower_floorplate_m2 = "form.max_tower_floorplate",
+                 large_site_max_average_net_area_m2 = "density.large_site.max_average_area",
+                 large_site_min_net_area_m2 = "density.large_site.min_area",
+                 large_site_area_per_dwelling_m2 = "density.large_site.area_per_dwelling",
+                 vacant_site_min_area_m2 = "density.vacant_site_min_area",
+                 max_dwellings_per_site = "density.max_dwellings_per_site")
+  nulls <- names(z)[vapply(z, is.null, TRUE)]
+  if (partial) {
+    for (f in setdiff(nulls, c(names(clear_map), "height_from_overlay"))) drop(where, paste(f, "null"), NULL)
+  }
+  clears <- if (partial) unname(clear_map[intersect(nulls, names(clear_map))])
   ratios <- compact(list(
     coverage_max = conv_ratio(z[["coverage_max"]], paste0(where, "/coverage_max")),
     landscaping_min = conv_ratio(z[["landscaping_min"]], paste0(where, "/landscaping_min")),
@@ -287,6 +304,7 @@ conv_zone <- function(z, where, bundle, partial = FALSE, totals_env = NULL) {
     height = height, storey_height = z[["storey_height_m"]],
     setbacks = if (length(setbacks)) setbacks,
     replaces_setbacks = if (partial && length(kinds)) kinds,
+    clears = if (length(clears)) as.list(clears),
     ratios = if (length(ratios)) ratios, form = if (length(form)) form,
     density = if (length(density)) density, use = if (length(use)) use,
     variants = variants
@@ -321,6 +339,10 @@ conv_overlay <- function(o, id, bundle) {
   }
   compact(list(
     type = tc[1], layer = o[["surface_raster"]] %||% o[["source_layer"]],
+    # capacityengine samples a surface only for the sites its extent polygon
+    # (source_layer) covers; one raster can serve several overlays.
+    extent = if (o[["type"]] == "height_surface" && !is.null(o[["surface_raster"]]) &&
+                 !identical(o[["source_layer"]], o[["surface_raster"]])) o[["source_layer"]],
     combine = if (!is.na(tc[2])) tc[2],
     value = o[["value"]], value_field = o[["value_field"]], value_map = vm,
     floor_value = o[["floor_value"]],
@@ -427,6 +449,10 @@ convert_bundle <- function(path, name) {
       storey_height = d[["storey_height_m"]], ground_floor_height = d[["ground_floor_height_m"]],
       min_floorplate = d[["min_floorplate_m2"]], level_reference = "ceiling",
       no_limit_height = d[["no_limit_height_stand_in_m"]],
+      # capacityengine's intersect_overlays(): every overlay covering 1 m2 of
+      # a site applies, the most restrictive feature's value; its surfaces
+      # are sampled over every cell a site reaches into (exactextractr).
+      overlay_coverage = "any", overlay_min_area = 1, surface_sample = "touched",
       large_site = compact(list(threshold = d[["large_site_threshold_m2"]],
                                 deduction = d[["large_site_infrastructure_deduction"]],
                                 method = if (identical(d[["large_site_dwellings"]], "divisor")) "divisor"

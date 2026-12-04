@@ -62,6 +62,48 @@ MHU's within and beyond 20 m) each take their part (capacityengine item
 rear-site plane to every site); zone transitions divide by the overlaps
 where a site's overlaps exceed its area.
 
+## Whole councils (27 November 2026)
+
+Every tile of the three councils, against capacityengine's published region
+runs (18 November 2026; a fresh run of five tiles reproduced them exactly):
+
+1. `export_ce_region.R <council>` (in capacityengine) saves each tile's
+   inputs and published rows to `data-raw/cache/region/<council>/`;
+2. `run_region.ps1 -Council <council> -Workers 3 -Run <name>` runs
+   `run_region.R` in several workers (each waits while free memory is under
+   `-MinFreeGB`; three or four workers on 32 GB) and `summarise_region.R`;
+3. `region_report.R auckland=run5 christchurch=run4 wellington=run3` puts
+   them side by side.
+
+| | Auckland | Christchurch | Wellington |
+|---|---|---|---|
+| Sites | 399,892 | 154,202 | 59,038 |
+| Sites matching floor area to 0.01 m2 | 99.83% | 99.44% | 99.94% |
+| Floor area | -0.024% | -0.351% (+0.008% like-for-like) | +0.000% |
+| Dwellings (after precinct totals) | -0.047% | -0.435% (+0.016% like-for-like) | -0.000% |
+| plancap compute | 118 min | 37 min | 17 min |
+
+What remains:
+
+- **Christchurch City Centre**: capacityengine does not read
+  `max_tower_floorplate_m2` (CDP 15.11.2.16, 1,200 m2 a floor), so it builds
+  full floorplates to 68 m; plancap applies it. Without it ("like-for-like")
+  the two agree.
+- **Auckland minor dwellings** (-7,481): on large Single House sites
+  capacityengine counts a minor dwelling per potential lot even where the
+  access width limits the dwellings (0 to 5 dwellings, 10 to 16 minor
+  dwellings); plancap counts one per dwelling.
+- **Precinct totals across tiles**: plancap applies a precinct's dwelling
+  total within each tile; Omaha South crosses two.
+
+Found and fixed on the way (plancap): incremental signatures held row
+positions; overlays over part of a site (`overlay_coverage = "any"`);
+surfaces sampled over touched cells and only within their extent
+(Wellington's viewshafts share one raster); GEOS memory on large polygons;
+mapped water setback areas; storey height from a stated storey count;
+precinct `clears` (capacityengine's null overrides); ground for zone-split
+pieces; precinct totals in whole dwellings.
+
 ## What the gate found and fixed in plancap
 
 Stage 4, part 3 (flat ground):

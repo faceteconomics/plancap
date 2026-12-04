@@ -136,7 +136,7 @@ schema_key_order <- function() {
 array_keys <- c("boundaries", "applies_to_zones", "adjacent_zones", "not_adjacent_zones",
                 "zones", "reserve_families", "setbacks", "facing", "unit_mix",
                 "access_width", "angle_by_bearing", "points", "unmodelled_rules",
-                "replaces_setbacks")
+                "replaces_setbacks", "clears")
 # Keys whose value is an object whose every child is an array.
 array_parent_keys <- c("zone_families", "filter")
 # Keys whose value must be an object even when empty.
@@ -193,7 +193,7 @@ normalise_rulebook <- function(x) {
         v <- y[[nm]]
         if (nm %in% c("boundaries", "applies_to_zones", "adjacent_zones",
                       "not_adjacent_zones", "zones", "reserve_families",
-                      "replaces_setbacks") &&
+                      "replaces_setbacks", "clears") &&
             is.list(v) && all(vapply(v, is_string, logical(1)))) {
           y[[nm]] <- unlist(v)
         } else if (nm %in% array_parent_keys && is.list(v)) {

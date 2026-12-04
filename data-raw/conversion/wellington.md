@@ -1,7 +1,7 @@
 # Conversion report: wellington
 
 Source: `../capacityengine/inst/plans/wellington/wcc-dp-2024.yaml`  
-Converted: 2026-11-21 16:45
+Converted: 2026-11-27 20:12
 
 Validation: valid, 6 warnings.
 

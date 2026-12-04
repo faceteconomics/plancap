@@ -99,6 +99,7 @@ zone_spec <- function() {
     list("residential_share", c("use", "residential_share"), "num"),
     list("use_source", c("use", "source"), "chr"),
     list("replaces_setbacks", c("replaces_setbacks"), "strs"),
+    list("clears", c("clears"), "strs"),
     list("source", c("source"), "chr"),
     list("notes", c("notes"), "chr")
   ))
@@ -327,7 +328,7 @@ rulebook_tables <- function(rb) {
                          max_area = vapply(rb$zone_families, function(f) if (is.list(f)) f$max_area %||% NA_real_ else NA_real_, 0),
                          stringsAsFactors = FALSE)
   ov_cols <- c("id", "label", "type", "layer", "combine", "value", "value_field", "value_map",
-               "floor_value", "filter", "removes", "buffer", "applies_to_zones", "enabled",
+               "floor_value", "extent", "filter", "removes", "buffer", "applies_to_zones", "enabled",
                "precedence", "source", "notes")
   overlays <- do.call(rbind, c(list(empty_df(ov_cols)), lapply(names(rb$overlays), function(o) {
     x <- rb$overlays[[o]]
@@ -335,7 +336,7 @@ rulebook_tables <- function(rb) {
                combine = cell(x$combine), value = as.character(cell(x[["value"]])),
                value_field = cell(x[["value_field"]]),
                value_map = if (!is.null(x$value_map)) paste(names(x$value_map), unlist(x$value_map), sep = "=", collapse = "; ") else NA,
-               floor_value = cell(x$floor_value), filter = fmt_filter(x$filter),
+               floor_value = cell(x$floor_value), extent = cell(x$extent), filter = fmt_filter(x$filter),
                removes = cell(x$removes), buffer = as.character(cell(x$buffer)),
                applies_to_zones = cell(x$applies_to_zones), enabled = cell(x$enabled),
                precedence = cell(x$precedence), source = cell(x$source), notes = cell(x$notes),
@@ -548,7 +549,8 @@ tables_to_rulebook <- function(t) {
         kv <- strsplit(trimws(strsplit(vm, ";", fixed = TRUE)[[1]]), "=", fixed = TRUE)
         stats::setNames(lapply(kv, function(p) as.numeric(p[2])), vapply(kv, `[`, "", 1))
       },
-      floor_value = from_cell(o$floor_value, "num"), filter = parse_filter(o$filter),
+      floor_value = from_cell(o$floor_value, "num"), extent = from_cell(o$extent, "chr"),
+      filter = parse_filter(o$filter),
       removes = from_cell(o$removes, "chr"), buffer = from_cell(o$buffer, "value"),
       applies_to_zones = split_list(o$applies_to_zones),
       parameters = changes_for(paste0("overlay:", id)),

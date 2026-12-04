@@ -113,6 +113,10 @@ test_that("access width, dwellings per site and area totals cap dwellings", {
   prec <- sf::st_sf(geometry = sf::st_sfc(rect(0, 0, 40, 30), crs = NZTM))
   cap <- cap_of(rb3, layers = list(precincts = prec))
   expect_identical(site(cap, "P7")$dwellings + site(cap, "P1")$dwellings, 12L)
+  # An odd total over two equal sites: whole dwellings that still add up to it.
+  rb4 <- add_area(yield_rb(), area("pre", "precincts", max_dwellings = 7, source = "p"))
+  cap4 <- cap_of(rb4, layers = list(precincts = prec))
+  expect_identical(as.integer(site(cap4, "P7")$dwellings + site(cap4, "P1")$dwellings), 7L)
 })
 
 test_that("entitlements raise to their floor, bonuses are reported apart", {

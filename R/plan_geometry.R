@@ -66,7 +66,12 @@ plan_geometry <- function(pg, zoning, rulebook, layers = list(), zone_field = "z
                            rulebook = rulebook, morphology = morphology,
                            easements = inputs$easements, other_parcels = inputs$other_parcels)
     if (!is.null(inputs$dem)) ppg <- attach_terrain(ppg, inputs$dem)
-    if (!is.null(inputs$ground)) ppg <- attach_ground(ppg, inputs$ground)
+    if (!is.null(inputs$ground)) {
+      # Ground tables are keyed by the parcel's own site: a piece takes its
+      # parent's levels where it has none of its own.
+      ppg$sites$parent_id <- parent_ids[match(ppg$sites$site_id, part_sf$site_id)]
+      ppg <- attach_ground(ppg, inputs$ground)
+    }
     new_sites <- ppg$sites
     if ("parcel_ids" %in% names(sites)) new_sites$parcel_ids <- sites$parcel_ids[parts$site]
     if ("landholding" %in% names(sites)) new_sites$landholding <- sites$landholding[parts$site]
@@ -198,7 +203,7 @@ adjacency <- function(segments, sites, zoning, zg, rulebook, m) {
   lookup <- geos::geos_intersection(zg[near], box)
   idx_near <- which(near)
   pts <- points_like(mx + sin(b) * d, my + cos(b) * d, lookup)
-  hit <- first_match(geos::geos_intersects_matrix(pts, lookup))
+  hit <- first_match(intersects_by_x(pts, lookup))
   feat <- idx_near[hit]
   segments$adjacent_zone_code <- zoning$zone_code[feat]
   segments$adjacent_zone_key <- zoning$zone_key[feat]

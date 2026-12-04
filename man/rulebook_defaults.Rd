@@ -32,6 +32,19 @@ limit; \code{NULL} means such zones are flagged and given no stand-in.}
 \code{deduction} (share of land for roads and reserves, 0.25) and \code{method}
 (\code{"divisor"}: dwellings = net land / area per dwelling; or
 \code{"envelope"}).}
+\item{\code{overlay_coverage}}{Which parameter and height overlays apply to a
+site partly under them: \code{"majority"} (the default; an overlay covering
+at least half the site, and of several features the one covering most)
+or \code{"any"} (as capacityengine: every overlay covering at least
+\code{overlay_min_area} of the site, and of several features the lowest
+value).}
+\item{\code{overlay_min_area}}{With \code{overlay_coverage = "any"}, the least
+area (m2) an overlay must cover; a site only touching an overlay along
+its boundary is not under it. 1.}
+\item{\code{surface_sample}}{Which raster cells give a height surface's lowest
+point over a site: \code{"centres"} (the default; cells whose centres are
+inside the site) or \code{"touched"} (as capacityengine: every cell the site
+reaches into).}
 }
 }
 \description{

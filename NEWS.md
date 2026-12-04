@@ -1,5 +1,42 @@
 # plancap 0.0.0.9000
 
+## Whole councils against capacityengine
+
+* Incremental runs reuse far more: a site's signature no longer holds row
+  positions (a rezoning or subdivision elsewhere shifted every later site),
+  and an exclusion enters only the signatures of the sites it takes land
+  from, so switching one on or off rebuilds those sites alone.
+* New defaults `overlay_coverage` (`"majority"`, or `"any"` as
+  capacityengine: every overlay covering `overlay_min_area` of a site, the
+  most restrictive feature) and `surface_sample` (`"centres"`, or `"touched"`
+  as capacityengine: a surface's lowest point over every cell a site reaches
+  into). The converted Auckland, Christchurch and Wellington rulebooks use
+  capacityengine's.
+* Height surfaces take an `extent`: a polygon layer marking where the
+  surface applies, for rasters holding several (Wellington's viewshafts).
+* Overlay and site intersections ask GEOS with the tree on the sites, which
+  stops large overlay polygons holding gigabytes (as capacityengine item
+  379).
+* Zone changes take `clears`: zone rules a precinct takes away without
+  replacing (`"ratios.coverage_max"`, `"form.max_floorplate"`). The converter
+  writes capacityengine's null overrides as these (Franklin 2's coverage,
+  Dairy Flat's floorplate, 18 precincts' large-site average).
+* A height that states its storeys sets the storey height ahead of the
+  zone's own (15 m in three storeys: 5 m storeys), as capacityengine; a
+  height from an overlay still uses the zone's.
+* Water features of type `"setback"` are mapped setback areas (Christchurch's
+  Water Body Setback), removed from the sites they cover as drawn.
+* A precinct dwelling total is shared out in whole dwellings that add up to
+  it (largest remainder); rounding each site down left precincts of
+  one-dwelling sites far under their totals.
+* Ground tables reach zone-split pieces through their parent site (a sliver
+  of another zone had left a site without ground, so no height surface).
+* Fixed: a precinct total over sites without capacity, and an empty height
+  surface extent, no longer stop a run.
+* `data-raw/gate/` runs whole councils: `export_ce_region.R` (capacityengine
+  side), `run_region.R` / `run_region.ps1` (plancap, several workers, waiting
+  while memory is short) and `summarise_region.R`.
+
 ## Hamilton built out
 
 * Hamilton's rulebook covers the whole plan: residential, centres, business

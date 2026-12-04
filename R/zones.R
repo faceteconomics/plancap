@@ -69,11 +69,17 @@ zone <- function(key, label = NULL, method = c("volumetric", "density", "hybrid"
 #'   `setbacks` replace. The zone's setbacks of other kinds are kept. Defaults
 #'   to the kinds that appear in the change's `setbacks`; give it with an empty
 #'   `setbacks` list to remove every rule of a kind (e.g. a precinct with no
-#'   recession plane).
+#'   recession plane). And `clears`: rules of the zone the change takes away
+#'   without replacing, as paths into the zone (`"ratios.coverage_max"`,
+#'   `"form.max_floorplate"`, `"density.large_site.max_average_area"`), for
+#'   a precinct that says a zone standard does not apply.
 #' @export
 zone_changes <- function(...) {
   args <- list(...)
   if ("key" %in% names(args)) cli::cli_abort("{.fn zone_changes} takes no {.arg key}.")
+  rm_paths <- args$clears
+  args$clears <- NULL
+  if (!is.null(rm_paths) && !is.character(rm_paths)) cli::cli_abort("{.arg clears} must be a character vector of paths.")
   if (!is.null(args$method)) check_choice(args$method, c("volumetric", "density", "hybrid", "none"))
   kinds <- c("yard", "plane", "upper_level", "proportional", "profile")
   rs <- args$replaces_setbacks
@@ -86,6 +92,7 @@ zone_changes <- function(...) {
     rs <- rs %||% unique(vapply(z$setbacks %||% list(), `[[`, "", "kind"))
   }
   if (length(rs)) z$replaces_setbacks <- rs
+  if (length(rm_paths)) z$clears <- rm_paths
   structure(z, class = "plancap_zone_changes")
 }
 
