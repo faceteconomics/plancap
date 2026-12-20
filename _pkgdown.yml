@@ -89,6 +89,16 @@ reference:
       - compare_scenarios
       - diff_inputs
       - check_comparison
+  - title: Zone envelopes
+    desc: >
+      The envelope each zone's rules allow on one site, a standard test lot or
+      a real site, built as a region run builds it; and what marginal rule
+      changes (more height, a smaller yard) do to it.
+    contents:
+      - zone_envelopes
+      - test_site
+      - rule_changes
+      - plot_envelopes
   - title: Summaries and checks
     desc: >
       Capacity by zone, height, site size, location or binding constraint;
@@ -152,6 +162,7 @@ articles:
       - preparing-sites
       - summaries
       - comparing
+      - zone-envelopes
   - title: Reference and method
     contents:
       - rule-reference

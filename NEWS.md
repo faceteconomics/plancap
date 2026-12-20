@@ -1,5 +1,28 @@
 # plancap 0.0.0.9000
 
+## Zone envelopes
+
+* `zone_envelopes()` builds the envelope each zone's rules allow on one
+  site, with the same engine and rulebook as a region run: a standard lot
+  from `test_site()` (neighbours in the same zone, or in `neighbour_zone`),
+  or a real site of a scenario rezoned to each zone with its real context
+  (its own zone reproduces the region run). It returns height, storeys,
+  floor area, coverage, floor area ratio, dwellings and the binding rule per
+  zone, storey by storey stacks and footprints.
+* Marginal changes applied to every zone compared: `change_height()` (total
+  and occupiable height together, keeping the storey height),
+  `change_rule()` (any value by its path in the zone) and `change_setback()`
+  (yards and planes by name, kind or boundary), or any function of the
+  zone's rules; each reported against the base.
+* `plot_envelopes()`: sections through the site (road to rear, or side to
+  side, cut anywhere with `at`), with the base envelope in grey under each
+  change; axonometric stacks; bars by zone.
+* `layers` and `zone_layers` give a test site its overlays, for zones whose
+  height comes from a map (a list of attribute values covers the test area
+  and passes the overlay's filter).
+* New vignette, "Comparing zones' building envelopes".
+* Fixed: `estimate_capacity()` failed when no site built any storey.
+
 ## Whole councils against capacityengine
 
 * Incremental runs reuse far more: a site's signature no longer holds row

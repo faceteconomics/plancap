@@ -277,8 +277,8 @@ cap_stack_total <- function(st, s, pz, envelope, land = s$area) {
 # residential share (a number or bands by storey); floor area over land where
 # an overlay keeps dwellings out is business where the zone allows it.
 split_use <- function(st, s, pz) {
-  st$residential_area <- 0
-  st$business_area <- 0
+  st$residential_area <- rep(0, nrow(st))
+  st$business_area <- rep(0, nrow(st))
   if (!nrow(st)) return(st)
   i <- match(st$site_id, s$site_id)
   for (k in unique(i)) {
