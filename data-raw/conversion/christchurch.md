@@ -1,7 +1,7 @@
 # Conversion report: christchurch
 
 Source: `../capacityengine/inst/plans/christchurch/ccc-dp-2025.yaml`  
-Converted: 2026-11-27 20:12
+Converted: 2026-12-20 16:09
 
 Validation: valid, 19 warnings.
 

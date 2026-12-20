@@ -1,7 +1,7 @@
 # Conversion report: auckland
 
 Source: `../capacityengine/inst/plans/auckland/aup-oip-2025.yaml`  
-Converted: 2026-11-27 20:12
+Converted: 2026-12-20 16:09
 
 Validation: valid, 97 warnings.
 

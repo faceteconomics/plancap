@@ -22,6 +22,11 @@
   and passes the overlay's filter).
 * New vignette, "Comparing zones' building envelopes".
 * Fixed: `estimate_capacity()` failed when no site built any storey.
+* Auckland rulebook (reconverted from capacityengine, its item 392): in MHS
+  and MHU the alternative height in relation to boundary applies within
+  20 m of the frontage only, with the standard plane behind it (the variant
+  had no plane beyond 20 m), and takes the standard's exemptions next to
+  business zones and large open space.
 
 ## Whole councils against capacityengine
 

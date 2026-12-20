@@ -102,3 +102,15 @@ test_that("envelopes plot as sections, stacks and bars", {
   r <- ggplot2::layer_data(p, 3)
   expect_equal(range(c(r$xmin, r$xmax)), c(0, 40))
 })
+
+test_that("Auckland's alternative plane gives way to the standard beyond 20 m", {
+  # capacityengine item 392, on its own fixture lot (20 m by 30 m, MHS): the
+  # alternative plane within 20 m of the road, the standard plane behind it.
+  env <- zone_envelopes(rulebook_example("auckland"), zones = "RES_MHS", site = test_site(20, 30),
+                        variant_choice = "alternative_hirb")
+  side <- 1 + (8 - 3.6) / tan(73.3 * pi / 180)
+  std <- 8 - 2.5
+  st <- env$stack
+  expect_equal(st$envelope_area[st$storey == 2], (20 - 2 * side) * (20 - 3) + (20 - 2 * std) * (30 - std - 20),
+               tolerance = 1e-6)
+})
