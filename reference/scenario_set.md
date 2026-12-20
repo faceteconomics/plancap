@@ -50,7 +50,7 @@ base <- scenario("Operative", rulebook_example("exampleton"),
 change <- scenario_change(base, "PC1", rulebook = pc1$rulebook, zoning = pc1$zoning)
 res <- run_scenarios(scenario_set(base, change))
 #> Operative: 5 s.
-#> PC1: 4.3 s, 575 sites copied from the baseline.
+#> PC1: 4.2 s, 575 sites copied from the baseline.
 res
 #> <plancap results> 2 scenarios
 #>   scenario sites land_area floor_area residential_floor_area dwellings
