@@ -146,8 +146,8 @@ inputs differ are rebuilt.
 ``` r
 
 res <- run_scenarios(set)
-#> Operative: 4.7 s.
-#> PC1 as notified: 3.9 s, 528 sites copied from the baseline.
+#> Operative: 6 s.
+#> PC1 as notified: 4.9 s, 528 sites copied from the baseline.
 cmp <- compare_scenarios(res)
 cmp
 #> <plancap comparison> baseline "Operative"

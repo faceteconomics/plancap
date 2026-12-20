@@ -255,6 +255,23 @@ change into its drivers, and check that it all adds up.
 - [`check_comparison()`](https://faceteconomics.github.io/plancap/reference/check_comparison.md)
   : Reconcile a comparison
 
+## Zone envelopes
+
+The envelope each zone’s rules allow on one site, a standard test lot or
+a real site, built as a region run builds it; and what marginal rule
+changes (more height, a smaller yard) do to it.
+
+- [`zone_envelopes()`](https://faceteconomics.github.io/plancap/reference/zone_envelopes.md)
+  : Compare zones' building envelopes, and what rule changes do to them
+- [`test_site()`](https://faceteconomics.github.io/plancap/reference/test_site.md)
+  : A standard test site
+- [`change_height()`](https://faceteconomics.github.io/plancap/reference/rule_changes.md)
+  [`change_rule()`](https://faceteconomics.github.io/plancap/reference/rule_changes.md)
+  [`change_setback()`](https://faceteconomics.github.io/plancap/reference/rule_changes.md)
+  : Marginal changes to a zone's rules
+- [`plot_envelopes()`](https://faceteconomics.github.io/plancap/reference/plot_envelopes.md)
+  : Plot zones' building envelopes
+
 ## Summaries and checks
 
 Capacity by zone, height, site size, location or binding constraint; the
@@ -381,6 +398,8 @@ Exampleton, a synthetic town built to exercise every rule type.
   plots](https://faceteconomics.github.io/plancap/articles/summaries.md):
 - [Comparing plan
   changes](https://faceteconomics.github.io/plancap/articles/comparing.md):
+- [Comparing zones' building
+  envelopes](https://faceteconomics.github.io/plancap/articles/zone-envelopes.md):
 
 ### Reference and method
 

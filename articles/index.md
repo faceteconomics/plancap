@@ -12,6 +12,8 @@
   plots](https://faceteconomics.github.io/plancap/articles/summaries.md):
 - [Comparing plan
   changes](https://faceteconomics.github.io/plancap/articles/comparing.md):
+- [Comparing zones' building
+  envelopes](https://faceteconomics.github.io/plancap/articles/zone-envelopes.md):
 
 ### Reference and method
 
