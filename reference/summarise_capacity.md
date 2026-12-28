@@ -100,7 +100,9 @@ Any column of `cap$sites` (such as `zone_key`, `zone_code`, `method`,
 `minor_dwellings`, `floor_area_mean` and `floor_area_median` (per site),
 `dwellings_mean`, `far` (floor area over land area), `floor_area_per_ha`
 and `dwellings_per_ha` (of land), `floor_area_share` and
-`dwellings_share` (of the total), and the `*_with_bonus` columns.
+`dwellings_share` (of the total), and the `*_with_bonus` columns; and,
+for a result estimated with `alternatives = TRUE`,
+`floor_area_with_alternatives` and `dwellings_with_alternatives`.
 `"gfa"` is accepted for `floor_area`.
 
 ## See also

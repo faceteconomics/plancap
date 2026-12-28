@@ -64,6 +64,7 @@ business) and dwellings, by the path its zone's method sets:</p>
 <span>  envelope <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  baseline <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  conversion <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  alternatives <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  .height_bonus <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -89,6 +90,11 @@ unchanged are copied (see <code><a href="build_envelopes.html">build_envelopes()
 
 <dt id="arg-conversion">conversion<a class="anchor" aria-label="anchor" href="#arg-conversion"></a></dt>
 <dd><p>Optional <code><a href="conversion.html">conversion()</a></code> overriding the rulebook's.</p></dd>
+
+
+<dt id="arg-alternatives">alternatives<a class="anchor" aria-label="anchor" href="#arg-alternatives"></a></dt>
+<dd><p>Whether to report capacity with the alternative
+standards as well (see the section).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -130,6 +136,22 @@ maximum dwellings per site, the access width cap, minor dwellings (their
 own column), area totals (a precinct's dwelling cap), and entitlements (a
 minimum guaranteed by law, applied as a floor). Bonuses are reported apart,
 in <code>*_with_bonus</code> columns.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="alternative-standards">Alternative standards<a class="anchor" aria-label="anchor" href="#alternative-standards"></a></h2>
+
+
+<p>Some plans offer an alternative to a permitted standard, often by a
+different consent route (Auckland's alternative height in relation to
+boundary is a restricted discretionary activity). The rulebook's
+<code>variant_choice</code> (see <code><a href="set_rules.html">set_variant_choice()</a></code>) says which the headline
+figures use. With <code>alternatives = TRUE</code> the result also carries
+<code>floor_area_with_alternatives</code> and <code>dwellings_with_alternatives</code>: the
+same rules with each site taking whichever standard holds the most floor
+area. The two are answers to different questions, not the ends of an
+uncertainty range. Only sites with a choice are built again. A shared cap,
+such as a precinct's dwelling total, is shared out afresh, so a single
+site's dwellings can fall. Bonuses are not added to these figures.</p>
 <p>Results are <strong>plan-enabled, gross, blank-slate</strong>: what the rules allow if no
 buildings existed, before feasibility or take-up.</p>
     </div>

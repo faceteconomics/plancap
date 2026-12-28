@@ -85,7 +85,8 @@ zone_envelopes(
 
   Passed to
   [`estimate_capacity()`](https://faceteconomics.github.io/plancap/reference/estimate_capacity.md),
-  such as `variant_choice`.
+  such as `variant_choice`, or `alternatives = TRUE` to report the
+  figures with alternative standards beside them.
 
 ## Value
 

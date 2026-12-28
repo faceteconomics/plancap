@@ -63,6 +63,13 @@
 <li>New vignette, “Comparing zones’ building envelopes”.</li>
 <li>Fixed: <code><a href="../reference/estimate_capacity.html">estimate_capacity()</a></code> failed when no site built any storey.</li>
 <li>Auckland rulebook (reconverted from capacityengine, its item 392): in MHS and MHU the alternative height in relation to boundary applies within 20 m of the frontage only, with the standard plane behind it (the variant had no plane beyond 20 m), and takes the standard’s exemptions next to business zones and large open space.</li>
+<li>In THAB the alternative now has its plane within 20 m of the frontage (60 degrees from 8 m), which was missing, and the same exemptions (capacityengine item 393).</li>
+</ul></div>
+<div class="section level3">
+<h3 id="alternative-standards-0-0-0-9000">Alternative standards<a class="anchor" aria-label="anchor" href="#alternative-standards-0-0-0-9000"></a></h3>
+<ul><li>
+<code>estimate_capacity(alternatives = TRUE)</code> reports capacity with the alternative standards beside the headline, as <code>floor_area_with_alternatives</code> and <code>dwellings_with_alternatives</code>, by site, in <code><a href="../reference/summarise_capacity.html">summarise_capacity()</a></code> and in <code><a href="../reference/zone_envelopes.html">zone_envelopes()</a></code>. Only sites whose zone offers an alternative are built again.</li>
+<li>The Auckland rulebook’s <code>variant_choice</code> is now <code>"standard"</code> (it was <code>"max"</code>), as in capacityengine’s region runs: its headline figures no longer assume the restricted discretionary alternative recession planes.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="whole-councils-against-capacityengine-0-0-0-9000">Whole councils against capacityengine<a class="anchor" aria-label="anchor" href="#whole-councils-against-capacityengine-0-0-0-9000"></a></h3>

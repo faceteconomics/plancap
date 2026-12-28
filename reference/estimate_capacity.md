@@ -11,6 +11,7 @@ estimate_capacity(
   envelope = NULL,
   baseline = NULL,
   conversion = NULL,
+  alternatives = FALSE,
   ...,
   .height_bonus = TRUE
 )
@@ -40,6 +41,11 @@ estimate_capacity(
   Optional
   [`conversion()`](https://faceteconomics.github.io/plancap/reference/conversion.md)
   overriding the rulebook's.
+
+- alternatives:
+
+  Whether to report capacity with the alternative standards as well (see
+  the section).
 
 - ...:
 
@@ -84,6 +90,22 @@ overlays removed, maximum dwellings per site, the access width cap,
 minor dwellings (their own column), area totals (a precinct's dwelling
 cap), and entitlements (a minimum guaranteed by law, applied as a
 floor). Bonuses are reported apart, in `*_with_bonus` columns.
+
+## Alternative standards
+
+Some plans offer an alternative to a permitted standard, often by a
+different consent route (Auckland's alternative height in relation to
+boundary is a restricted discretionary activity). The rulebook's
+`variant_choice` (see
+[`set_variant_choice()`](https://faceteconomics.github.io/plancap/reference/set_rules.md))
+says which the headline figures use. With `alternatives = TRUE` the
+result also carries `floor_area_with_alternatives` and
+`dwellings_with_alternatives`: the same rules with each site taking
+whichever standard holds the most floor area. The two are answers to
+different questions, not the ends of an uncertainty range. Only sites
+with a choice are built again. A shared cap, such as a precinct's
+dwelling total, is shared out afresh, so a single site's dwellings can
+fall. Bonuses are not added to these figures.
 
 Results are **plan-enabled, gross, blank-slate**: what the rules allow
 if no buildings existed, before feasibility or take-up.
