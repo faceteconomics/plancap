@@ -24,6 +24,19 @@
 #' minimum guaranteed by law, applied as a floor). Bonuses are reported apart,
 #' in `*_with_bonus` columns.
 #'
+#' @section Alternative standards:
+#' Some plans offer an alternative to a permitted standard, often by a
+#' different consent route (Auckland's alternative height in relation to
+#' boundary is a restricted discretionary activity). The rulebook's
+#' `variant_choice` (see [set_variant_choice()]) says which the headline
+#' figures use. With `alternatives = TRUE` the result also carries
+#' `floor_area_with_alternatives` and `dwellings_with_alternatives`: the
+#' same rules with each site taking whichever standard holds the most floor
+#' area. The two are answers to different questions, not the ends of an
+#' uncertainty range. Only sites with a choice are built again. A shared cap,
+#' such as a precinct's dwelling total, is shared out afresh, so a single
+#' site's dwellings can fall. Bonuses are not added to these figures.
+#'
 #' Results are **plan-enabled, gross, blank-slate**: what the rules allow if no
 #' buildings existed, before feasibility or take-up.
 #'
@@ -33,6 +46,8 @@
 #' @param baseline Optional earlier `plancap_capacity`: sites whose inputs are
 #'   unchanged are copied (see [build_envelopes()]).
 #' @param conversion Optional [conversion()] overriding the rulebook's.
+#' @param alternatives Whether to report capacity with the alternative
+#'   standards as well (see the section).
 #' @param ... Passed to [build_envelopes()].
 #' @param .height_bonus Internal: whether to evaluate height bonuses (the
 #'   second, bonus run sets this to `FALSE`).
@@ -50,8 +65,9 @@
 #'   zoning = town$zoning, layers = town[c("height_areas", "transit")])
 #' cap <- estimate_capacity(sc)
 #' cap
-estimate_capacity <- function(x, envelope = NULL, baseline = NULL, conversion = NULL, ...,
-                              .height_bonus = TRUE) {
+estimate_capacity <- function(x, envelope = NULL, baseline = NULL, conversion = NULL,
+                              alternatives = FALSE, ..., .height_bonus = TRUE) {
+  check_flag(alternatives, null_ok = FALSE)
   if (!inherits(x, "plancap_scenario")) cli::cli_abort("{.arg x} must be a {.fn scenario}.")
   rb <- x$rulebook
   conv <- if (!is.null(conversion)) unclass(conversion) else rb$conversion
@@ -245,6 +261,24 @@ estimate_capacity <- function(x, envelope = NULL, baseline = NULL, conversion = 
               ifelse(is.na(method), "no_rules",
               ifelse(method %in% "none", "no_capacity_zone",
               ifelse(floor_area == 0 & dwell == 0, "no_capacity", "ok"))))
+  if (alternatives) {
+    if (identical(envelope$settings$choice, "max")) {
+      cli::cli_inform(c("i" = "The headline figures already take the most enabling standard on each site, so the figures with alternatives are the same.",
+                        "i" = "Set the headline with {.fn set_variant_choice} or {.arg variant_choice}."))
+      out$floor_area_with_alternatives <- out$floor_area
+      out$dwellings_with_alternatives <- out$dwellings
+    } else {
+      args <- list(...)
+      args <- args[setdiff(names(args), c("variant_choice", "keep_geometry", "keep_setbacks"))]
+      env_a <- do.call(build_envelopes, c(list(x, include_density = TRUE, variant_choice = "max",
+                                               baseline = envelope), args))
+      ca <- estimate_capacity(x, envelope = env_a, conversion = conversion, .height_bonus = FALSE)
+      m <- match(s$site_id, ca$sites$site_id)
+      out$floor_area_with_alternatives <- ca$sites$floor_area[m]
+      out$dwellings_with_alternatives <- ca$sites$dwellings[m]
+      report$alternatives_rebuilt <- nrow(s) - env_a$report$copied_from_baseline
+    }
+  }
   report$envelope <- envelope$report
   structure(list(sites = out, stack = st, envelope = envelope, rulebook = rb,
                  conversion = conv, scenario = x$name, report = report,
@@ -496,5 +530,10 @@ print.plancap_capacity <- function(x, ...) {
   if (length(p)) cli::cli_text("Paths: {paste(names(p), p, collapse = ', ')}.")
   bonus <- sum(s$dwellings_with_bonus) - sum(s$dwellings)
   if (bonus > 0) cli::cli_text("With bonuses: +{format(bonus, big.mark = ',')} dwellings.")
+  if (!is.null(s$floor_area_with_alternatives)) {
+    cli::cli_text("With alternative standards: \\
+                   {format(round(sum(s$floor_area_with_alternatives)), big.mark = ',')} m2 floor area, \\
+                   {format(sum(s$dwellings_with_alternatives), big.mark = ',')} dwellings.")
+  }
   invisible(x)
 }

@@ -122,6 +122,15 @@ units), each is a **variant** (`variant = "name"` on the rules). The site is
 built under each and takes the most enabling, or the one
 `variant_choice` names.
 
+Some alternatives are a different consent route rather than a different kind
+of building: Auckland's alternative height in relation to boundary needs a
+restricted discretionary consent. The Auckland rulebook's headline therefore
+uses the `standard` planes, and
+`estimate_capacity(alternatives = TRUE)` reports the figures with the
+alternatives beside it, as `floor_area_with_alternatives` and
+`dwellings_with_alternatives`. These answer two questions; they are not the
+ends of an uncertainty range.
+
 ## Ratios
 
 `coverage`, `landscaping`, `impervious` and `paved` are shares of net site

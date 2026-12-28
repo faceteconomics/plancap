@@ -27,7 +27,9 @@
 #' and `floor_area_median` (per site), `dwellings_mean`, `far` (floor area
 #' over land area), `floor_area_per_ha` and `dwellings_per_ha` (of land),
 #' `floor_area_share` and `dwellings_share` (of the total), and the
-#' `*_with_bonus` columns. `"gfa"` is accepted for `floor_area`.
+#' `*_with_bonus` columns; and, for a result estimated with
+#' `alternatives = TRUE`, `floor_area_with_alternatives` and
+#' `dwellings_with_alternatives`. `"gfa"` is accepted for `floor_area`.
 #'
 #' @param cap A capacity result from [estimate_capacity()].
 #' @param by Character vector of groupings (see the section); `NULL` for one
@@ -62,6 +64,11 @@ summarise_capacity <- function(cap, by = "zone", measures = default_measures(),
   bad <- setdiff(measures, all_measures())
   if (length(bad)) cli::cli_abort(c("Unknown measure{?s}: {.val {bad}}.",
                                     "i" = "Measures: {.val {all_measures()}}."))
+  alt <- grepl("_with_alternatives$", measures)
+  if (any(alt) && is.null(cap$sites$floor_area_with_alternatives)) {
+    cli::cli_abort(c("This result has no figures with alternative standards.",
+                     "i" = "Run {.code estimate_capacity(alternatives = TRUE)}."))
+  }
   if ("storey" %in% by) return(summarise_by_storey(cap, setdiff(by, "storey"), measures, breaks))
   d <- site_frame(cap, by, areas, area_id, grid, breaks)
   if (!include_zero) d <- d[d$floor_area > 0 | d$dwellings > 0, , drop = FALSE]
@@ -86,7 +93,8 @@ all_measures <- function() {
   c("sites", "land_area", "footprint", "floor_area", "residential_floor_area", "business_floor_area",
     "dwellings", "minor_dwellings", "floor_area_mean", "floor_area_median", "dwellings_mean", "far",
     "floor_area_per_ha", "dwellings_per_ha", "floor_area_share", "dwellings_share",
-    "floor_area_with_bonus", "dwellings_with_bonus")
+    "floor_area_with_bonus", "dwellings_with_bonus",
+    "floor_area_with_alternatives", "dwellings_with_alternatives")
 }
 
 check_capacity_object <- function(cap, arg = rlang::caller_arg(cap), call = rlang::caller_env()) {
@@ -338,7 +346,9 @@ capacity_table <- function(x, title = NULL, ...) {
               dwellings_per_ha = "Dwellings per ha", floor_area_share = "Share of floor area",
               dwellings_share = "Share of dwellings", zone_key = "Zone", height_band = "Height",
               site_size_band = "Site area", far_band = "Floor area ratio", storeys = "Storeys",
-              storey = "Storey", dwelling_binding = "Limited by", area = "Area")
+              storey = "Storey", dwelling_binding = "Limited by", area = "Area",
+              floor_area_with_alternatives = "Floor area with alternatives (m\u00b2)",
+              dwellings_with_alternatives = "Dwellings with alternatives")
   tb <- gt::gt(df)
   tb <- gt::tab_header(tb, title = title)
   tb <- gt::tab_source_note(tb, note)
@@ -348,7 +358,8 @@ capacity_table <- function(x, title = NULL, ...) {
   shares <- grep("share$", cols, value = TRUE)
   ints <- intersect(cols, c("sites", "land_area", "footprint", "floor_area", "residential_floor_area",
                             "business_floor_area", "dwellings", "minor_dwellings", "floor_area_with_bonus",
-                            "dwellings_with_bonus"))
+                            "dwellings_with_bonus", "floor_area_with_alternatives",
+                            "dwellings_with_alternatives"))
   dec1 <- grep("_mean$|_median$|_per_ha$", cols, value = TRUE)
   if (length(ints)) tb <- gt::fmt_number(tb, columns = ints, decimals = 0)
   if (length(dec1)) tb <- gt::fmt_number(tb, columns = dec1, decimals = 1)

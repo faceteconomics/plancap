@@ -75,7 +75,9 @@ reaches, and only floor area measures apply.
 and \code{floor_area_median} (per site), \code{dwellings_mean}, \code{far} (floor area
 over land area), \code{floor_area_per_ha} and \code{dwellings_per_ha} (of land),
 \code{floor_area_share} and \code{dwellings_share} (of the total), and the
-\verb{*_with_bonus} columns. \code{"gfa"} is accepted for \code{floor_area}.
+\verb{*_with_bonus} columns; and, for a result estimated with
+\code{alternatives = TRUE}, \code{floor_area_with_alternatives} and
+\code{dwellings_with_alternatives}. \code{"gfa"} is accepted for \code{floor_area}.
 }
 
 \examples{

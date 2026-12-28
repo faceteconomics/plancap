@@ -469,7 +469,9 @@ convert_bundle <- function(path, name) {
                       " m2 a dwelling plus ", conv[["circulation_allowance"]] %||% 0.2, " circulation and ",
                       conv[["storage_allowance"]] %||% 0.05, " storage. ", conv[["note"]] %||% ""))),
     ground = list(mode = "most_restrictive"),
-    variant_choice = "max"
+    # As capacityengine's region runs: the permitted standard, where a zone
+    # offers an alternative.
+    variant_choice = if (any(lengths(lapply(b[["zones"]], `[[`, "variants")) > 0)) "standard" else "max"
   )
 
   zone_key_of <- function(code) b[["alias_map"]][[code]] %||% code

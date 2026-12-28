@@ -164,11 +164,13 @@ measure_label <- function(m) {
   c(floor_area = "Floor area", residential_floor_area = "Residential floor area",
     business_floor_area = "Business floor area", dwellings = "Dwellings", land_area = "Land",
     sites = "Sites", minor_dwellings = "Minor dwellings", floor_area_per_ha = "Floor area per hectare",
-    dwellings_per_ha = "Dwellings per hectare", far = "Floor area ratio")[[m]] %||% m
+    dwellings_per_ha = "Dwellings per hectare", far = "Floor area ratio",
+    floor_area_with_alternatives = "Floor area with alternatives",
+    dwellings_with_alternatives = "Dwellings with alternatives")[[m]] %||% m
 }
 measure_formatter <- function(m) {
   if (m %in% c("floor_area", "residential_floor_area", "business_floor_area", "land_area", "floor_area_per_ha",
-               "floor_area_with_bonus")) label_area
+               "floor_area_with_bonus", "floor_area_with_alternatives")) label_area
   else if (m == "far") function(x) formatC(x, format = "f", digits = 2)
   else label_count
 }

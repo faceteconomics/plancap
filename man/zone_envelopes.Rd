@@ -52,7 +52,9 @@ so a height map given for one zone does not apply to the others.}
 \item{context}{For a scenario: the distance (m) around the site within
 which other parcels and roads are kept.}
 
-\item{...}{Passed to \code{\link[=estimate_capacity]{estimate_capacity()}}, such as \code{variant_choice}.}
+\item{...}{Passed to \code{\link[=estimate_capacity]{estimate_capacity()}}, such as \code{variant_choice},
+or \code{alternatives = TRUE} to report the figures with alternative
+standards beside them.}
 }
 \value{
 An object of class \code{plancap_envelopes}: \code{summary} (a row per zone

@@ -187,9 +187,12 @@ site_signatures <- function(prep, res, settings, bands = NULL, excl = list()) {
   attrs <- sf::st_drop_geometry(s)[intersect(c("area", "net_area", "is_rear", "is_corner", "road_width",
                                                "slope", "ground_mean", "depth", "width", "frontage"),
                                              names(s))]
-  env_settings <- settings[c("level_reference", "min_floorplate", "include_density", "choice",
-                             "max_storeys", "defaults", "version", "terrain",
+  env_settings <- settings[c("level_reference", "min_floorplate", "include_density", "max_storeys",
+                             "defaults", "version", "terrain",
                              "max_ground_slope", "morphology")]
+  # Which alternative is taken matters only where the rules offer a choice, so
+  # a run that takes another reuses every other site.
+  choice_of <- lapply(res$params, function(z) if (length(param_variants(z)) > 1) settings$choice)
   w_sig <- rlang::hash(prep$water)
   band_by <- if (!is.null(bands) && nrow(bands)) split(paste(bands$upper, round(geos::geos_area(bands$geom), 3)),
                                                       factor(bands$site_id, levels = s$site_id)) else list()
@@ -211,7 +214,7 @@ site_signatures <- function(prep, res, settings, bands = NULL, excl = list()) {
   vapply(seq_len(nrow(s)), function(i) {
     if (is.na(res$param_id[i])) return(NA_character_)
     rlang::hash(list(unclass(wkb[[i]]), seg_by[[i]], as.list(attrs[i, , drop = FALSE]), leg_by[[i]], dist_by[[i]],
-                     res$param_id[i], env_settings, w_sig, band_by[[s$site_id[i]]], ex_by[[i]]))
+                     res$param_id[i], choice_of[[res$param_id[i]]], env_settings, w_sig, band_by[[s$site_id[i]]], ex_by[[i]]))
   }, "")
 }
 

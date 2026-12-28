@@ -1,6 +1,6 @@
 # Auckland Unitary Plan (Operative in part) (Auckland)
 #
-# Converted from capacityengine's aup-oip-2025.yaml on 2026-12-20.
+# Converted from capacityengine's aup-oip-2025.yaml on 2026-12-29.
 # A dated worked example, maintained by the package author: check the plan
 # itself before relying on any value. Values carry their rule citation where
 # the source bundle recorded one (validate_rulebook() lists those without).
@@ -18,7 +18,7 @@ plan:
   hemisphere: south
   source: Auckland Unitary Plan (Operative in Part), chapter text July 2026
   notes: Converted from the capacityengine bundle aup-oip-2025.yaml by plancap data-raw/convert_capacityengine.R
-    on 2026-12-20. Precinct areas match a precinct_key column holding the normalised
+    on 2026-12-29. Precinct areas match a precinct_key column holding the normalised
     precinct name.
 defaults:
   storey_height: 3.0
@@ -44,7 +44,7 @@ conversion:
     capacityengine conversion: 120 m2 a dwelling plus 0.2 circulation and 0.05 storage. 150 m2 consumed per dwelling. PC120 report p50. The report's footnote 20 states "120 + (120*(0.2+0.5)) = 150", which evaluates to 204; the intended expression is 120 * (1 + 0.2 + 0.05). The 0.05 here is correct.
 ground:
   mode: most_restrictive
-variant_choice: max
+variant_choice: standard
 zone_families:
   BUS_ANY:
     - BUS_BUSINESS_PARK
@@ -660,15 +660,31 @@ zones:
       - kind: plane
         angle_deg: 60.0
         start_height: 8.0
+        boundaries:
+          - side
+          - rear
+        when:
+          within_frontage: 20.0
+          not_adjacent_zones:
+            - BUS_ANY
+            - OPEN_SPACE_OVER_2000_WIDE
+        variant: alternative_hirb
+        source: AUP H6.6.7(2), within 20 m of the frontage; exemptions H6.6.7(4)
+      - kind: plane
+        angle_deg: 60.0
+        start_height: 8.0
         set_in: 2.0
         boundaries:
           - side
           - rear
         when:
           beyond_frontage: 20.0
+          not_adjacent_zones:
+            - BUS_ANY
+            - OPEN_SPACE_OVER_2000_WIDE
         variant: alternative_hirb
-        source: AUP H6.6.7; 60 degrees from 8 m, set in 2 m, beyond 20 m from the
-          frontage
+        source: AUP H6.6.7(3), further than 20 m from the frontage, set in 2 m; exemptions
+          H6.6.7(4)
       - kind: plane
         angle_deg: 45.0
         start_height: 2.5
@@ -722,10 +738,6 @@ zones:
         label: Standard
       alternative_hirb:
         label: alternative_hirb
-    notes: The within-20 m limb of the H6.6.7 alternative was obscured by a "[new
-      text to be inserted]" placeholder in the July 2026 PDF and is NOT encoded. Only
-      the beyond-20 m limb is. This understates capacity near the frontage under the
-      alternative variant, and should be filled from a clean copy of H6.
   BUS_CITY_CENTRE:
     label: Business - City Centre Zone
     method: volumetric

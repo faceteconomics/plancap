@@ -27,6 +27,20 @@
   20 m of the frontage only, with the standard plane behind it (the variant
   had no plane beyond 20 m), and takes the standard's exemptions next to
   business zones and large open space.
+* In THAB the alternative now has its plane within 20 m of the frontage
+  (60 degrees from 8 m), which was missing, and the same exemptions
+  (capacityengine item 393).
+
+## Alternative standards
+
+* `estimate_capacity(alternatives = TRUE)` reports capacity with the
+  alternative standards beside the headline, as
+  `floor_area_with_alternatives` and `dwellings_with_alternatives`, by site,
+  in `summarise_capacity()` and in `zone_envelopes()`. Only sites whose zone
+  offers an alternative are built again.
+* The Auckland rulebook's `variant_choice` is now `"standard"` (it was
+  `"max"`), as in capacityengine's region runs: its headline figures no longer
+  assume the restricted discretionary alternative recession planes.
 
 ## Whole councils against capacityengine
 

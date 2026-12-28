@@ -870,7 +870,7 @@ rewriting it.
 | Q14 | Plot style | Neutral, themeable default; optional `theme_facet()` |
 | Q15 | Morphology defaults | Held in the rulebook, overridable per run |
 | Q19 | Coverage vs landscaping | Most restrictive, not additive; ground budget default mode `most_restrictive` (paving = 0, matches capacityengine); `with_access` and `full` opt-in; no-slack sites flagged |
-| Q20 | Variants | Site result = max over permitted variants; every variant kept |
+| Q20 | Variants | Site result = max over permitted variants; every variant kept. Where the variants are consent routes rather than housing types (Auckland), the rulebook names the headline one and `alternatives = TRUE` reports the other beside it (29 Dec 2026) |
 | Q21 | Bonuses | Reported in separate `*_with_bonus` columns; base figure has no bonus |
 | Q22 | Shadow / sunlight | v2; v1 holds the rule and flags affected sites |
 

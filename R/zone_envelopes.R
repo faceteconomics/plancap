@@ -250,7 +250,9 @@ as_rule_change <- function(x, nm, call = rlang::caller_env()) {
 #'   so a height map given for one zone does not apply to the others.
 #' @param context For a scenario: the distance (m) around the site within
 #'   which other parcels and roads are kept.
-#' @param ... Passed to [estimate_capacity()], such as `variant_choice`.
+#' @param ... Passed to [estimate_capacity()], such as `variant_choice`,
+#'   or `alternatives = TRUE` to report the figures with alternative
+#'   standards beside them.
 #' @return An object of class `plancap_envelopes`: `summary` (a row per zone
 #'   and change: height, storeys, floor area, ground footprint, coverage,
 #'   floor area ratio, dwellings, what limits the envelope, and the change
@@ -471,6 +473,9 @@ envelope_result <- function(cap, ids, zone, change) {
     variant = mode_of(s$variant), envelope_binding = mode_of(s$envelope_binding),
     dwelling_binding = mode_of(s$dwelling_binding), flag = mode_of(s$flag),
     stringsAsFactors = FALSE)
+  for (m in c("floor_area_with_alternatives", "dwellings_with_alternatives")) {
+    if (!is.null(s[[m]])) summary[[m]] <- sum(s[[m]])
+  }
   stack <- if (nrow(st)) data.frame(zone = zone, change = change, site_id = st$site_id, storey = st$storey,
                                     floor_level = st$floor_level, ceiling_level = st$ceiling_level,
                                     envelope_area = st$clipped_area, floor_area = st$enabled_area,
@@ -535,6 +540,10 @@ print.plancap_envelopes <- function(x, ...) {
   if (length(x$changes) > 1) {
     show$floor_area_change <- ifelse(s$change == "Base" | !s$applies, "",
                                      sprintf("%+.0f m\u00b2", s$floor_area_change))
+  }
+  if (!is.null(s$floor_area_with_alternatives)) {
+    show$with_alternatives <- ifelse(s$applies, paste0(label_area(s$floor_area_with_alternatives), ", ",
+                                                       s$dwellings_with_alternatives, " dw"), "")
   }
   print(show, row.names = FALSE, right = FALSE)
   notes <- unique(s[!is.na(s$note %||% NA), c("zone", "note")])
