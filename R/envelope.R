@@ -1130,7 +1130,8 @@ terrain_terms <- function(seg, seg_geom, s_df, site_geom, settings) {
   offset <- ifelse(is.na(rg) | is.na(tg), 0, tg - rg)
   slope <- rep(0, n)
   if (identical(settings$terrain, "stepped")) {
-    pf <- ground_planes(seg_geom, seg$site, seg$ground, site_geom, settings$max_ground_slope %||% 0.5)
+    pf <- ground_planes(seg_geom, seg$site, seg$ground, site_geom, settings$max_ground_slope %||% 0.5,
+                        uncut_id(seg$segment_id))
     b <- seg$outward_bearing * pi / 180
     inx <- -sin(b)
     iny <- -cos(b)
@@ -1206,8 +1207,10 @@ boundary_runs <- function(geom, site_idx, cls, tol_deg) {
 # Each site's ground as a plane z = a + gx (x - cx) + gy (y - cy) about its
 # centroid, fitted to its boundaries' ground weighted by length; the slope is
 # capped at `max_slope`, and a site whose boundaries do not span it in both
-# directions keeps a level plane at their mean.
-ground_planes <- function(geom, site_idx, z, site_geom, max_slope = 0.5) {
+# directions keeps a level plane at their mean. Pieces of one boundary cut at
+# a rule's distance from the road share an `uncut` id and enter as the whole
+# boundary, so where rules switch cannot change the ground.
+ground_planes <- function(geom, site_idx, z, site_geom, max_slope = 0.5, uncut = NULL) {
   ns <- length(site_geom)
   cen <- geos::geos_centroid(site_geom)
   cx <- geos::geos_x(cen)
@@ -1219,6 +1222,9 @@ ground_planes <- function(geom, site_idx, z, site_geom, max_slope = 0.5) {
   ok <- !is.na(z) & is.finite(z) & w > 0
   out <- list(cx = cx, cy = cy, z = rep(NA_real_, ns), gx = rep(0, ns), gy = rep(0, ns), mx = mx, my = my)
   if (!any(ok)) return(out)
+  whole <- uncut_midpoints(mx, my, w, site_idx, uncut)
+  mx <- whole$x
+  my <- whole$y
   i <- site_idx[ok]
   w <- w[ok]
   zz <- z[ok]
@@ -1251,6 +1257,23 @@ ground_planes <- function(geom, site_idx, z, site_geom, max_slope = 0.5) {
     out$gy[over] <- out$gy[over] * max_slope / mag[over]
   }
   out
+}
+
+# The boundary a piece was cut from: split_frontage_triggers() adds "~1" and
+# "~2", once per cut.
+uncut_id <- function(id) sub("(~[12])+$", "", id)
+
+# Each piece's midpoint, or its whole boundary's where it was cut.
+uncut_midpoints <- function(x, y, w, site_idx, uncut) {
+  if (is.null(uncut)) return(list(x = x, y = y))
+  key <- paste(site_idx, uncut, sep = "\r")
+  k <- which(key %in% key[duplicated(key)] & w > 0)
+  if (length(k)) {
+    tot <- stats::ave(w[k], key[k], FUN = sum)
+    x[k] <- stats::ave(w[k] * x[k], key[k], FUN = sum) / tot
+    y[k] <- stats::ave(w[k] * y[k], key[k], FUN = sum) / tot
+  }
+  list(x = x, y = y)
 }
 
 # ---- Frontage-distance triggers ---------------------------------------------------

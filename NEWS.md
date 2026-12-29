@@ -41,6 +41,8 @@
 * The Auckland rulebook's `variant_choice` is now `"standard"` (it was
   `"max"`), as in capacityengine's region runs: its headline figures no longer
   assume the restricted discretionary alternative recession planes.
+* Cutting a boundary where a rule switches (the alternatives' 20 m) no
+  longer moves the ground plane fitted to a sloping site.
 
 ## Whole councils against capacityengine
 

@@ -32,6 +32,9 @@ free_gb <- function() {
     shQuote("(Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory")), stdout = TRUE), error = function(e) NA)
   as.numeric(x[length(x)]) / 1024^2
 }
+# PLANCAP_ALTERNATIVES=1 also reports capacity with the alternative standards
+# (Auckland's alternative recession planes), as alt_floor and alt_dw.
+alternatives <- identical(Sys.getenv("PLANCAP_ALTERNATIVES"), "1")
 min_free <- as.numeric(Sys.getenv("PLANCAP_MIN_FREE_GB", "6"))
 
 files <- list.files(dir, "^t_[0-9_]+\\.rds$", full.names = TRUE)
@@ -56,7 +59,8 @@ for (f in mine) {
                    easements = g$easements, other_parcels = g$other_parcels, buildings = g$buildings,
                    streets = g$streets, street_field = "full_road_name", neighbours = g$neighbours,
                    landholding = "landholding")
-    cap <- suppressWarnings(estimate_capacity(sc, variant_choice = "standard"))
+    cap <- suppressWarnings(estimate_capacity(sc, variant_choice = "standard",
+                                              alternatives = alternatives))
     chk <- check_capacity(cap)
     list(cap = cap, chk = chk)
   }, error = function(e) e)
@@ -72,6 +76,11 @@ for (f in mine) {
   pc$ce_id <- pc$parent_id
   agg <- stats::aggregate(cbind(floor_area, residential_floor_area, dwellings, minor_dwellings) ~ ce_id,
                           data = pc, FUN = sum)
+  if (alternatives) {
+    alt <- stats::aggregate(cbind(alt_floor = floor_area_with_alternatives, alt_dw = dwellings_with_alternatives) ~ ce_id,
+                            data = pc, FUN = sum)
+    agg <- merge(agg, alt, by = "ce_id", all.x = TRUE)
+  }
   info <- pc[!duplicated(pc$ce_id), c("ce_id", "path", "storeys", "envelope_binding", "dwelling_binding", "flag")]
   m <- merge(data.frame(site_id = ce$site_id, zone_key = ce$zone_key, area = ce$site_area_m2,
                         ce_floor = ce$floorspace_m2, ce_res = ce$residential_m2, ce_dw = ce$dwellings,

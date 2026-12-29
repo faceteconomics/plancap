@@ -122,3 +122,37 @@ test_that("ground tables may match segments by position instead of sequence", {
   by_pos <- scenario_change(by_seq, "P", ground = list(sites = g$sites, segments = pos))
   expect_equal(prepare_sites(by_pos)$segments$ground, prepare_sites(by_seq)$segments$ground)
 })
+
+test_that("cutting a boundary where a rule switches does not move the ground", {
+  sc <- scenario("S", plane_rb(), parcels = fixture_parcels(), roads = fixture_road(), zoning = fixture_zoning(),
+                 ground = ground_of(function(x, y) 10 + 0.1 * x + 0.004 * y^2))
+  prep <- prepare_sites(sc)
+  far <- function(d) set_rule(plane_rb(), "zones.A.setbacks", list(
+    list(kind = "plane", angle_deg = 45, start_height = 2.5, boundaries = list("side", "rear"),
+         when = list(within_frontage = d), source = "p")), validate = FALSE)
+  res <- resolve_sites(prep, far(12))
+  cut <- split_frontage_triggers(prep$segments, res, prep$sites$site_id)
+  expect_gt(nrow(cut), nrow(prep$segments))
+  sg <- geos::as_geos_geometry(sf::st_geometry(prep$sites))
+  fit <- function(s, uncut = NULL) ground_planes(
+    geos::as_geos_geometry(sf::st_geometry(s)), match(s$site_id, prep$sites$site_id), s$ground, sg, uncut = uncut)
+  whole <- fit(prep$segments)
+  pieces <- fit(cut, uncut_id(cut$segment_id))
+  expect_equal(pieces[c("z", "gx", "gy")], whole[c("z", "gx", "gy")])
+  # Without the ids the same cut does move it, so the check has teeth.
+  expect_gt(max(abs(fit(cut)$gy - whole$gy)), 1e-4)
+
+  # So a standard's envelope is the same whether or not another is in play.
+  rb <- set_rule(plane_rb(), "zones.A.setbacks", list(
+    list(kind = "plane", angle_deg = 45, start_height = 2.5, boundaries = list("side", "rear"),
+         variant = "standard", source = "p"),
+    list(kind = "plane", angle_deg = 60, start_height = 3.6, boundaries = list("side", "rear"),
+         variant = "alternative", when = list(within_frontage = 12), source = "q")), validate = FALSE)
+  sc2 <- scenario_change(sc, "V", rulebook = rb)
+  std <- function(choice) {
+    v <- build_envelopes(sc2, variant_choice = choice)$variants
+    v <- v[v$variant == "standard", ]
+    v$floor_area[order(v$site_id)]
+  }
+  expect_equal(std("max"), std("standard"))
+})

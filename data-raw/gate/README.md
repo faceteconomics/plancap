@@ -50,6 +50,11 @@ measured front yard on) and checks the change landholding by landholding.
 | Dwellings | 6,178 to 6,565 (+387) | the same |
 | Landholdings whose change matches | | 2,668 of 2,668 |
 
+Run again 29 December 2026, after capacityengine items 392, 393 and 395:
+1,645,691 to 1,721,122 m2 (+75,431) and 6,178 to 6,569 dwellings (+391) in
+both, 2,668 of 2,668 landholdings matching. The drivers below are from the
+November run.
+
 Drivers (sequential): rules +65,061 m2, zoning +10,383 m2, parcels -352 m2
 (capacityengine's zone-split pieces differ between the two maps). Every view
 of the comparison reconciles (`check_comparison()`).
@@ -103,6 +108,31 @@ surfaces sampled over touched cells and only within their extent
 mapped water setback areas; storey height from a stated storey count;
 precinct `clears` (capacityengine's null overrides); ground for zone-split
 pieces; precinct totals in whole dwellings.
+
+## Auckland with the alternative recession planes (29 December 2026)
+
+`run_region.ps1 -Council auckland -Workers 3 -Run alt1` with
+`PLANCAP_ALTERNATIVES=1` (or `then_alternatives.ps1`, which waits for a
+capacityengine re-run first): 141 tiles, no errors, 76 minutes.
+Dwellings are after precinct totals.
+
+| Zone | Floor area, standard (m2) | With alternatives (m2) | Change | Dwellings, standard | With alternatives | Change |
+|---|---|---|---|---|---|---|
+| Terrace Housing and Apartment Buildings | 44,870,656 | 59,916,519 | +33.5% | 189,522 | 275,844 | +45.5% |
+| Mixed Housing Suburban | 109,367,190 | 117,337,736 | +7.3% | 530,690 | 579,001 | +9.1% |
+| Mixed Housing Urban | 91,365,957 | 98,892,527 | +8.2% | 380,320 | 424,466 | +11.6% |
+| All modelled zones | 864,695,378 | 895,238,357 | +3.5% | 1,804,797 | 1,983,571 | +9.9% |
+
+- **Standard figures**: unchanged from the November comparison above
+  (864,695,378 m2; 1,804,797 dwellings, -0.047% against capacityengine).
+- **Run before the ground fit was fixed.** 12,619 sites came out lower with
+  the alternatives, by 45,677 m2 in all: boundaries are cut at 20 m from
+  the road only when the alternatives are in play, and `ground_planes()`
+  fitted each piece's midpoint, so the cut moved the ground for both sets
+  of planes. Pieces now enter the fit as the whole boundary. On nine tiles
+  (23,876 sites) the sites below standard go from 501 to none, the figures
+  with alternatives rise 1,697 m2 (0.006%) and 10 dwellings, and the
+  standard figures do not change, so the region was not run again.
 
 ## What the gate found and fixed in plancap
 
