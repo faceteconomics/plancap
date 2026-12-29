@@ -146,7 +146,7 @@ inputs differ are rebuilt.
 ``` r
 
 res <- run_scenarios(set)
-#> Operative: 6.5 s.
+#> Operative: 6.4 s.
 #> PC1 as notified: 5.2 s, 528 sites copied from the baseline.
 cmp <- compare_scenarios(res)
 cmp
